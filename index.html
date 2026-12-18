@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MATCHD">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Klickbare Demo von MATCHD: Vereine und Spieler im Amateurfußball finden zueinander.">
+<meta property="og:title" content="MATCHD Demo">
+<meta property="og:description" content="Vereine finden Spieler, Spieler finden Vereine. Zum Durchklicken auf dem Handy.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>html,body{margin:0;padding:0}</style>
+</head>
+<body>
+<title>MATCHD Demo</title>
+<meta name="theme-color" content="#FFFFFF">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,900&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#ECEDEB;--ink:#0A0A0A;--mut:#5f6461;--line:#d6d8d5;
+  --bg:#FFFFFF;--surf:#F2F3F2;--surf2:#E4E6E5;--tx:#0A0A0A;--tx2:#6b6f6d;--acc:#3DFF7A;--accTx:#04170a;--hi:#0A9A45;--ring:#F5B700;--bad:#C62E42;
+  --sbh:44px;--tabh:76px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{background:var(--page)}
+body{color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+
+/* ===== Außenseite (nur Laptop) ===== */
+.stage{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start;padding:32px max(5vw,16px) 56px}
+.desk h1{font:900 clamp(40px,6vw,64px)/.95 'Barlow Condensed',Impact,sans-serif;letter-spacing:.5px}
+.desk h1 em{font-style:normal;color:var(--hi)}
+.desk>p{color:#3a3f3c;max-width:56ch;margin-top:12px}
+.roles{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.roles button{flex:1 1 180px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;min-height:44px}
+.roles button b{display:block;font:900 24px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.roles button span{font-size:13px;color:var(--mut)}
+.roles button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tour{margin-top:22px;background:#fff;border-radius:16px;padding:16px 18px}
+.tour h2{font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+.tour ol{margin-top:8px;padding-left:20px;display:grid;gap:6px;font-size:15px;color:#2b302d}
+.share{margin-top:16px;font-size:14px;color:#2b302d;border-left:3px solid var(--acc);padding:4px 0 4px 12px}
+.note{font-size:12px;color:var(--mut);margin-top:16px;max-width:60ch}
+.ph-wrap{display:flex;justify-content:center;position:sticky;top:20px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.ph-wrap{order:-1;position:static}}
+
+/* ===== Handy ===== */
+.ph{width:min(390px,100%);height:min(820px,calc(100vh - 40px));min-height:640px;border-radius:50px;border:11px solid #0A0A0A;box-shadow:0 30px 80px rgba(0,0,0,.22);
+  background:var(--bg);color:var(--tx);position:relative;overflow:hidden;isolation:isolate}
+@media(max-width:640px){
+  html,body{background:var(--bg)}
+  .desk{display:none}
+  .stage{display:block;padding:0}
+  .ph-wrap{display:block}
+  .ph{width:100%;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+  :root{--sbh:env(safe-area-inset-top,0px)}
+  .sb{display:none!important}
+}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;position:absolute;inset:0 0 auto;z-index:30;pointer-events:none}
+.scr{position:absolute;top:var(--sbh);left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scr::-webkit-scrollbar{display:none}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:calc(var(--tabh) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--surf2);display:flex;z-index:10}
+.tabs button{flex:1;background:none;border:0;color:var(--tx2);font:600 11px Barlow,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;padding-bottom:6px}
+.tabs svg{width:23px;height:23px}
+.tabs button.on{color:var(--tx)}
+.tabs button.on svg{stroke-width:2.4}
+.badge{position:absolute;top:10px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--hi);color:#fff;font:700 11px/17px Barlow,sans-serif;text-align:center}
+
+.hdr{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px 10px}
+.logo{font:900 27px/1 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.logo em{font-style:normal;color:var(--hi)}
+.vh{font:900 34px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.seg{display:flex;background:var(--surf);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;color:var(--tx2);font:600 13px Barlow,sans-serif;padding:7px 13px;border-radius:99px;min-height:34px;white-space:nowrap}
+.seg button.on{background:var(--tx);color:#fff}
+.seg.wide{margin:4px 16px 0}.seg.wide button{flex:1}
+.seg button i{font-style:normal;opacity:.7;margin-left:3px}
+
+/* Spielerkarte */
+.card{padding:0 12px calc(var(--tabh) + 40px);transition:transform .32s var(--ease),opacity .32s}
+.card.out{transform:translateX(-110%) rotate(-7deg);opacity:0}
+.card.outr{transform:translateX(110%) rotate(7deg);opacity:0}
+.card.in{transform:translateY(24px);opacity:0;transition:none}
+.photo{height:min(440px,58vh);border-radius:24px;position:relative;overflow:hidden;background:linear-gradient(170deg,#1f2a24,#050505 92%);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;pointer-events:none}
+.photo .fade{position:absolute;inset:auto 0 0 0;height:64%;background:linear-gradient(transparent,rgba(0,0,0,.86))}
+.noimg{position:absolute;inset:0;display:grid;place-items:center;font:900 130px 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.16)}
+.otc{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:7px;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:1.2px;color:#111;background:var(--ring);padding:7px 10px 6px;border-radius:99px}
+.otc i{width:7px;height:7px;border-radius:50%;background:#111;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.save{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.save svg{width:20px;height:20px}
+.save.on{background:#fff;color:#0A0A0A}
+.who{position:absolute;left:18px;right:18px;bottom:18px;color:#fff}
+.who h3{font:900 clamp(46px,14vw,58px)/.86 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.who p{font-size:14px;opacity:.88;margin-top:8px}
+.stamp{position:absolute;top:70px;font:900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:2px;padding:6px 12px;border:4px solid;border-radius:10px;opacity:0;pointer-events:none}
+.stamp.l{right:18px;color:#fff;transform:rotate(12deg)}
+.stamp.r{left:18px;color:var(--acc);transform:rotate(-12deg)}
+.facts{display:flex;gap:6px;flex-wrap:wrap;margin:12px 2px 0}
+.facts span{font-size:13px;font-weight:600;background:var(--surf);border-radius:10px;padding:7px 10px}
+.facts span.k{background:var(--acc);color:var(--accTx)}
+.pr{margin-top:10px;background:var(--surf);border-radius:20px;padding:16px 66px 18px 18px;position:relative}
+.pr small{font-size:12px;font-weight:600;color:var(--tx2)}
+.pr div{font:500 22px/1.2 Fraunces,Georgia,serif;margin-top:4px;text-wrap:pretty}
+.like{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid #c9ccca;background:#fff;display:grid;place-items:center;transition:transform .2s,background .2s}
+.like svg{width:19px;height:19px}
+.like:active{transform:scale(.9)}
+.blk{margin-top:10px;background:var(--surf);border-radius:20px;padding:16px 18px}
+.blk .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.blk .h b{font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+.blk .h span{font-size:12px;color:var(--tx2)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.nums b{display:block;font:900 34px/1 'Barlow Condensed',sans-serif}
+.nums b.k{color:var(--hi)}
+.nums span{font-size:11px;color:var(--tx2);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:5px;height:54px;margin-top:14px}
+.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--surf2);display:block;transform-origin:bottom;animation:grow .6s var(--ease) both}
+.bars i.t{background:var(--acc)}
+@keyframes grow{from{transform:scaleY(0)}}
+.lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--tx2);margin-top:4px}
+.ok{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);margin-top:12px;border-top:1px solid var(--surf2);padding-top:10px}
+.ok b{color:var(--tx);font-weight:600}
+.ok svg{width:16px;height:16px;color:var(--hi);flex:none}
+.act{position:absolute;left:14px;right:14px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:10px;z-index:6}
+.act button{border:0;font:700 16px Barlow,sans-serif;min-height:56px;border-radius:99px}
+.act .x{width:56px;flex:none;background:#fff;color:var(--tx);box-shadow:0 6px 20px rgba(0,0,0,.14);display:grid;place-items:center}
+.act .x svg{width:22px;height:22px}
+.act .go{flex:1;background:var(--acc);color:var(--accTx);box-shadow:0 10px 24px rgba(10,154,69,.28)}
+
+/* Verein-Karte (Spieleransicht) */
+.photo.club{background:#0A0A0A}
+.photo.club img{opacity:.55;filter:saturate(.7)}
+.photo.club .tint{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.55}
+.crest{display:block}
+.photo.club .crest{position:absolute;left:50%;top:21%;transform:translateX(-50%);width:120px;height:138px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.sucht{position:absolute;top:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap;right:64px}
+.sucht span{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:1.1px;color:#111;background:#fff;padding:7px 10px 6px;border-radius:99px}
+.sucht span.me{background:var(--ring)}
+.trow{display:flex;align-items:center;gap:12px;margin-top:10px;background:var(--surf);border-radius:20px;padding:12px 16px}
+.trow b{display:block;font-size:15px}.trow span{font-size:12.5px;color:var(--tx2)}
+
+/* Listen */
+.av{width:52px;height:52px;border-radius:50%;background:linear-gradient(160deg,#2a3530,#050505);display:grid;place-items:center;font:900 19px 'Barlow Condensed',sans-serif;flex:none;color:#fff;background-size:cover;background-position:center 22%}
+.av.o{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring)}
+.av.s{width:40px;height:40px;font-size:15px}
+.av.c{background:none;border-radius:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border:0;border-bottom:1px solid var(--surf2);width:100%;background:none;text-align:left}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font-size:15px}
+.row span{font-size:13px;color:var(--tx2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .km{text-align:right;font:900 22px/1 'Barlow Condensed',sans-serif;flex:none}
+.row .km small{display:block;font:600 10px Barlow,sans-serif;color:var(--tx2)}
+.row .tm{font-size:12px;color:var(--tx2);flex:none;align-self:flex-start;margin-top:4px;text-align:right}
+.row .tm i{display:block;width:10px;height:10px;border-radius:50%;background:var(--hi);margin:6px 0 0 auto}
+.wbd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ring);margin-right:5px;vertical-align:1px}
+.sum{padding:4px 16px 8px;font-size:13px;color:var(--tx2)}
+.pill{font:700 11px/1 Barlow,sans-serif;padding:5px 8px;border-radius:99px;background:var(--surf);color:var(--tx2);white-space:nowrap;flex:none}
+.pill.ok2{background:var(--acc);color:var(--accTx)}
+.pill.seen{background:#E8F0FF;color:#1D4ED8}
+.pill.no{background:#FDE7EA;color:var(--bad)}
+.inc{padding:14px 16px;border-bottom:1px solid var(--surf2)}
+.inc .top{display:flex;gap:12px;align-items:center}
+.inc .top button.t{flex:1;text-align:left;background:none;border:0;padding:0}
+.inc .top b{display:block;font-size:15px}.inc .top span{font-size:13px;color:var(--tx2)}
+.inc q{display:block;margin-top:10px;background:var(--surf);border-radius:14px;padding:10px 12px;font-size:14.5px;quotes:none}
+.inc .btns{display:flex;gap:8px;margin-top:10px}
+.inc .btns button{flex:1;min-height:44px;border-radius:99px;border:1.5px solid var(--surf2);background:#fff;font-weight:700}
+.inc .btns button.y{background:var(--acc);border-color:var(--acc);color:var(--accTx)}
+.empty{padding:44px 28px;color:var(--tx2);text-align:center;font-size:15px}
+.empty b{display:block;color:var(--tx);font:900 24px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:4px}
+
+/* Suche */
+.flt{padding:4px 16px 0;display:grid;gap:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1.5px solid var(--surf2);background:#fff;font:600 13px Barlow,sans-serif;padding:8px 13px;border-radius:99px;min-height:38px}
+.chips button.on{background:var(--tx);border-color:var(--tx);color:#fff}
+.rng{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--tx2);font-weight:600}
+.rng b{color:var(--tx);font:900 20px 'Barlow Condensed',sans-serif}
+input[type=range]{width:100%;accent-color:var(--hi);height:30px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;min-height:44px}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:var(--surf2);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s var(--ease)}
+.sw:checked{background:var(--hi)}.sw:checked::after{transform:translateX(20px)}
+.cnt{padding:12px 16px 8px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.cnt span{color:var(--hi)}
+.field{margin:0 16px 24px;position:relative}
+.field svg{width:100%;display:block;border-radius:18px}
+.dotp{cursor:pointer}
+.osm{font-size:10.5px;color:var(--tx2);margin-top:6px;line-height:1.3}
+.peek{position:absolute;left:10px;right:10px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 10px);z-index:7;background:#fff;border-radius:20px;box-shadow:0 -6px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;align-items:center;gap:12px;animation:up .3s var(--ease)}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.peek .t{flex:1;min-width:0}
+.peek b{display:block;font-size:16px}.peek span{font-size:12.5px;color:var(--tx2);display:block}
+.peek .go2{flex:none;border:0;background:var(--acc);color:var(--accTx);font:700 14px Barlow,sans-serif;padding:12px 15px;border-radius:99px;min-height:44px}
+.peek .cl{position:absolute;top:-14px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22);display:grid;place-items:center}
+
+/* Verein / Profil Seiten */
+.sec{padding:0 16px;margin-top:18px}
+.sec>h4{font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec>h4 small{font:600 12px Barlow,sans-serif;letter-spacing:0;text-transform:none;color:var(--tx2)}
+.head{display:flex;gap:14px;align-items:center;padding:4px 16px 0}
+.head b{display:block;font:900 30px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.head span{font-size:13.5px;color:var(--tx2);display:block;margin-top:3px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles div{background:var(--surf);border-radius:16px;padding:12px}
+.tiles b{display:block;font:900 30px/1 'Barlow Condensed',sans-serif}
+.tiles span{font-size:11.5px;color:var(--tx2);font-weight:600;line-height:1.2;display:block;margin-top:2px}
+.box{background:var(--surf);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid var(--surf2);width:100%;background:none;text-align:left;font-size:15px;min-height:48px}
+.li:last-child{border-bottom:0}
+.li .t{flex:1;min-width:0}.li .t span{display:block;font-size:12.5px;color:var(--tx2)}
+.li .chev{color:var(--tx2);flex:none}
+.li .ck{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--acc);color:var(--accTx)}
+.li .ck.no{background:none;border:2px dashed #b9bdbb;color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:99px;border:0;font:700 15px Barlow,sans-serif;background:var(--tx);color:#fff}
+.btn.l{background:var(--surf);color:var(--tx)}
+.btn.a{background:var(--acc);color:var(--accTx)}
+.ringp{position:relative;width:92px;height:92px;flex:none}
+.ringp svg{position:absolute;inset:0}
+.ringp .av{position:absolute;inset:8px;width:auto;height:auto}
+.ringp em{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:800 12px/1 Barlow,sans-serif;font-style:normal;background:var(--tx);color:#fff;padding:4px 7px;border-radius:99px}
+.pitch svg{width:100%;display:block;border-radius:18px}
+.gap{cursor:pointer}
+.gap circle.p{animation:gp 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gp{50%{transform:scale(1.18);opacity:.6}}
+.foot{padding:26px 16px 30px;text-align:center;font-size:12px;color:var(--tx2)}
+
+/* Chat */
+.chatv{position:absolute;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .32s var(--ease);padding-top:var(--sbh)}
+.chatv.on{transform:none}
+.ch{display:flex;align-items:center;gap:10px;padding:6px 12px 10px;border-bottom:1px solid var(--surf2)}
+.ch .back{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;margin-left:-6px}
+.ch .t{flex:1;min-width:0;background:none;border:0;text-align:left;padding:0}
+.ch b{display:block;font-size:16px}.ch span{font-size:12.5px;color:var(--tx2)}
+.msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.msgs::-webkit-scrollbar{display:none}
+.m{max-width:80%;padding:10px 13px;border-radius:19px;font-size:15.5px;line-height:1.35;animation:pop .25s var(--ease)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.m.me{align-self:flex-end;background:var(--tx);color:#fff;border-bottom-right-radius:6px}
+.m.th{align-self:flex-start;background:var(--surf);border-bottom-left-radius:6px}
+.sys{align-self:center;font-size:12px;color:var(--tx2);text-align:center;padding:4px 0}
+.typing{align-self:flex-start;background:var(--surf);border-radius:19px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa09d;animation:ty 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{40%{transform:translateY(-4px);opacity:.5}}
+.cc{align-self:stretch;max-width:none;background:#fff;border:1.5px solid var(--surf2);border-radius:20px;padding:14px;animation:pop .25s var(--ease)}
+.cc.me{margin-left:36px}.cc.th{margin-right:36px}
+.cc small{font:800 12px 'Barlow Condensed',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--tx2)}
+.cc b{display:block;font:900 24px/1.05 'Barlow Condensed',sans-serif;margin-top:4px}
+.cc p{font-size:14px;color:var(--tx2);margin-top:4px}
+.cc .opts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cc .opts span,.cc .opts button{border:1.5px solid var(--surf2);background:#fff;border-radius:99px;padding:8px 12px;font-weight:600;font-size:14px}
+.cc .opts .on{background:var(--acc);border-color:var(--acc);color:var(--accTx)}
+.cc .st{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--hi)}
+.cc .st.w{color:var(--tx2)}
+.cc .chk{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-top:1px solid var(--surf2);width:100%;background:none;text-align:left;font-size:14.5px}
+.cc .chk i{width:22px;height:22px;border-radius:7px;border:2px solid #b9bdbb;flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;color:transparent}
+.cc .chk.on i{background:var(--hi);border-color:var(--hi);color:#fff}
+.cc .chk.on span{text-decoration:line-through;color:var(--tx2)}
+.cc .mapmini{height:90px;border-radius:12px;margin-top:10px;background:url(img/karte.jpg) no-repeat;background-size:1536px 1280px;position:relative}
+.cc .mapmini::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 4px #fff}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;border:1.5px solid var(--surf2);background:#fff;border-radius:99px;padding:8px 12px;font-weight:600;font-size:13.5px;min-height:38px}
+.inp{display:flex;gap:8px;padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px));align-items:flex-end}
+.inp input{flex:1;font:16px Barlow,sans-serif;border:1.5px solid var(--surf2);background:var(--surf);border-radius:22px;padding:11px 16px;min-height:44px;color:var(--tx)}
+.inp button{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:var(--accTx);display:grid;place-items:center;flex:none}
+
+/* Bottom Sheet */
+.sbg{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .25s}
+.sbg.on{opacity:1;pointer-events:auto}
+.bs{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .32s var(--ease);overscroll-behavior:contain}
+.sbg.on .bs{transform:none}
+.bs .grab{width:40px;height:5px;border-radius:9px;background:var(--surf2);margin:0 auto 12px}
+.bs h3{font:900 30px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.bs .sub{font-size:14px;color:var(--tx2);margin-top:4px}
+.bs label.l{display:block;font:800 13px 'Barlow Condensed',sans-serif;letter-spacing:1.3px;text-transform:uppercase;margin:16px 0 8px;color:var(--tx2)}
+.bs textarea{width:100%;font:16px/1.4 Barlow,sans-serif;background:var(--surf);border:1.5px solid var(--surf2);border-radius:16px;padding:12px 14px;min-height:96px;resize:none;color:var(--tx)}
+.bs .quote{margin-top:12px;background:var(--surf);border-radius:16px;padding:12px 14px;border-left:4px solid var(--acc)}
+.bs .quote small{font-size:12px;color:var(--tx2);font-weight:600}
+.bs .quote div{font:500 18px/1.25 Fraunces,Georgia,serif;margin-top:2px}
+.bs .btn{margin-top:16px}
+.bs .who2{display:flex;gap:12px;align-items:center;margin-top:2px}
+.bs .chips{margin:0;padding:0;flex-wrap:wrap}
+
+/* Match */
+.match{position:absolute;inset:0;z-index:25;background:var(--acc);color:var(--accTx);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sbh) + 20px) 24px calc(24px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none;transition:opacity .3s}
+.match.on{opacity:1;pointer-events:auto}
+.match .k{font:800 14px 'Barlow Condensed',sans-serif;letter-spacing:3px;margin-top:auto}
+.match h2{font:900 italic 88px/.85 'Barlow Condensed',sans-serif;text-transform:uppercase;text-align:center;margin-top:8px;transform:scale(.6);opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1) .3s,opacity .3s .3s}
+.match.on h2{transform:none;opacity:1}
+.pair{display:flex;margin-top:28px}
+.pair>div{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;font:900 40px 'Barlow Condensed',sans-serif;border:5px solid var(--accTx);transition:transform .55s cubic-bezier(.2,1.2,.3,1);background:#1b1f1d center 22%/cover;color:#fff;overflow:hidden}
+.pair .p1{transform:translateX(-120px) rotate(-12deg)}
+.pair .p2{margin-left:-22px;transform:translateX(120px) rotate(12deg);background:#fff}
+.pair .p2 svg{width:76px;height:88px}
+.match.on .p1{transform:rotate(-6deg)}.match.on .p2{transform:rotate(6deg)}
+.match p{margin-top:22px;font-weight:600;text-align:center;max-width:30ch}
+.match .mb{margin-top:auto;width:100%;display:grid;gap:8px}
+.match .mb button{min-height:54px;border-radius:99px;font:700 16px Barlow,sans-serif;border:2px solid currentColor;background:none}
+.match .mb button.p{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
+.burst{position:absolute;left:50%;top:46%;width:0;height:0}
+.burst i{position:absolute;width:4px;height:26px;border-radius:2px;background:var(--accTx);opacity:0}
+.match.on .burst i{animation:burst .7s ease-out .25s}
+@keyframes burst{0%{opacity:1;transform:rotate(var(--r)) translateY(-50px)}100%{opacity:0;transform:rotate(var(--r)) translateY(-200px)}}
+
+/* Start */
+.welcome{position:absolute;inset:0;z-index:28;background:#fff;display:flex;flex-direction:column;padding:calc(var(--sbh) + 24px) 22px calc(22px + env(safe-area-inset-bottom,0px));transition:opacity .35s,transform .35s var(--ease)}
+.welcome.off{opacity:0;transform:scale(1.04);pointer-events:none}
+.welcome .logo{font-size:64px;letter-spacing:2px;margin-top:8px}
+.welcome h2{font:900 40px/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-top:14px}
+.welcome h2 em{font-style:normal;background:var(--acc);padding:0 6px}
+.welcome p{color:var(--tx2);margin-top:12px;font-size:16px}
+.stack{position:relative;height:210px;margin:26px 0 0}
+.stack div{position:absolute;width:132px;height:170px;border-radius:20px;background:#222 center 22%/cover;box-shadow:0 14px 30px rgba(0,0,0,.2);border:4px solid #fff}
+.stack div:nth-child(1){left:6%;top:24px;transform:rotate(-9deg)}
+.stack div:nth-child(2){left:calc(50% - 66px);top:0;z-index:2}
+.stack div:nth-child(3){right:6%;top:24px;transform:rotate(9deg)}
+.welcome .mb{margin-top:auto;display:grid;gap:10px}
+.welcome .mb button{min-height:58px;border-radius:99px;border:0;font:700 17px Barlow,sans-serif}
+.welcome .mb .a{background:var(--acc);color:var(--accTx)}
+.welcome .mb .b{background:var(--tx);color:#fff}
+.welcome small{display:block;text-align:center;color:var(--tx2);font-size:12px;margin-top:12px}
+
+.toast{position:absolute;left:14px;right:14px;top:calc(var(--sbh) + 8px);background:var(--tx);color:#fff;border-radius:16px;padding:12px 14px;font-weight:600;font-size:14px;z-index:40;transform:translateY(-200px);transition:transform .35s var(--ease);display:flex;gap:10px;align-items:center}
+.toast.on{transform:none}
+.toast i{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="stage">
+  <div class="desk">
+    <h1>MATCH<em>D</em> Demo</h1>
+    <p>Spieler und Vereine aus der Region finden sich wie beim Dating: Profil ansehen, Anfrage schicken, Match, Probetraining ausmachen. Alles im Handy ist klickbar. Probier beide Seiten aus.</p>
+    <div class="roles" id="roles">
+      <button data-role="club"><b>Als Verein</b><span>SC Siegelsbach sucht Spieler</span></button>
+      <button data-role="player"><b>Als Spieler</b><span>Lukas sucht einen neuen Verein</span></button>
+    </div>
+    <div class="tour"><h2 id="tourH">So probierst du es aus</h2><ol id="tour"></ol></div>
+    <p class="share">Auf dem Handy öffnet sich diese Seite als volle App ohne Rahmen. Einfach den Link weiterschicken.</p>
+    <p class="note">Alle Spieler, Vereine, Nachrichten und Zahlen sind erfunden. Die Orte und die Karte sind echt (© OpenStreetMap-Mitwirkende). Fotos: Unsplash, freie Lizenz, nur als Platzhalter.</p>
+  </div>
+  <div class="ph-wrap"><div class="ph" id="ph">
+    <div class="sb"><span>9:41</span><span>●●● 5G</span></div>
+    <div class="toast" id="toast"><i></i><span></span></div>
+    <div class="scr" id="scr"></div>
+    <div class="act" id="act" hidden><button class="x" id="nx" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="go">Anfrage senden</button></div>
+    <div class="peek" id="peek" hidden></div>
+    <nav class="tabs" id="tabs"></nav>
+    <section class="chatv" id="chatv" aria-label="Chat">
+      <div class="ch"><button class="back" id="cback" aria-label="Zurück"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="chav"></div><button class="t" id="chead"><b></b><span></span></button></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="quick" id="quick"></div>
+      <form class="inp" id="inp"><input id="txt" autocomplete="off" placeholder="Nachricht schreiben" aria-label="Nachricht"><button aria-label="Senden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    </section>
+    <div class="sbg" id="sbg"><div class="bs" id="bs" role="dialog" aria-modal="true"></div></div>
+    <div class="match" id="match">
+      <div class="burst" id="burst"></div>
+      <div class="k" id="mk">ANFRAGE ANGENOMMEN</div>
+      <h2>It's a<br>Match</h2>
+      <div class="pair"><div class="p1" id="mp1"></div><div class="p2" id="mp2"></div></div>
+      <p id="mt"></p>
+      <div class="mb"><button class="p" id="mchat">Nachricht schreiben</button><button id="mon">Weiter</button></div>
+    </div>
+    <section class="welcome" id="welcome">
+      <div class="logo">MATCH<em>D</em></div>
+      <h2>Dein nächster Verein ist <em>näher</em>, als du denkst.</h2>
+      <p>Spieler und Vereine aus deiner Region finden sich. Ohne Vitamin B, ohne Gruppenchats.</p>
+      <div class="stack"><div style="background-image:url(img/tim.jpg)"></div><div style="background-image:url(img/lukas.jpg)"></div><div style="background-image:url(img/ben.jpg)"></div></div>
+      <div class="mb"><button class="b" data-role="player">Ich bin Spieler</button><button class="a" data-role="club">Ich bin Verein</button></div>
+      <small>Demo mit erfundenen Beispieldaten</small>
+    </section>
+  </div></div>
+</div>
+
+<script>
+{
+const D = {"players": [{"id": "lukas", "img": "lukas", "name": "Lukas", "ini": "", "age": 24, "pos": "Stürmer", "grp": "ST", "ps": "ST", "nr": 9, "fx": 24.5, "fy": 10, "town": "Neckarbischofsheim", "club": "TSV Neckarbischofsheim", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Januar", "h": "1,84 m", "foot": "rechts", "s": [22, 17, 6, 1734], "g": [1, 0, 2, 1, 0, 3, 1, 2], "yes": 1, "q": [["Am besten bin ich, wenn …", "der Ball flach in die Tiefe kommt."], ["Ich suche einen Verein, der …", "dienstags und donnerstags trainiert."], ["Nach dem Spiel findet man mich …", "beim Grillen am Vereinsheim."]], "mx": 638.3, "my": 608.2, "km": 10}, {"id": "tim", "img": "tim", "name": "Tim", "ini": "", "age": 21, "pos": "Linksaußen", "grp": "ST", "ps": "LA", "nr": 11, "fx": 15, "fy": 14.5, "town": "Bad Rappenau", "club": "FC Bad Rappenau II", "liga": "Kreisliga", "wb": 1, "ab": "sofort", "h": "1,77 m", "foot": "links", "s": [19, 7, 11, 1402], "g": [0, 1, 0, 0, 2, 1, 0, 1], "yes": 1, "q": [["Mein bestes Spiel war …", "das Pokalspiel mit zwei Vorlagen."], ["Neben dem Platz bin ich …", "der, der die Musik in der Kabine macht."], ["Ich wechsle, weil …", "ich wieder Spielzeit will."]], "mx": 739.7, "my": 672.6, "km": 4}, {"id": "emre", "img": "emre", "name": "Emre", "ini": "", "age": 28, "pos": "Zentrales Mittelfeld", "grp": "MF", "ps": "ZM", "nr": 8, "fx": 33.0, "fy": 49, "town": "Sinsheim", "club": "SV Sinsheim", "liga": "Kreisklasse B", "wb": 1, "ab": "ab Sommer", "h": "1,80 m", "foot": "beidfüßig", "s": [24, 5, 9, 2050], "g": [0, 1, 1, 0, 0, 1, 0, 2], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich das Spiel langsam machen darf."], ["Ich suche einen Verein, der …", "oben mitspielen will."], ["Mein Trainer würde sagen …", "„Ohne ihn läuft vorne nichts.“"]], "mx": 577.5, "my": 656.5, "km": 15}, {"id": "kevin", "img": "kevin", "name": "Kevin", "ini": "", "age": 23, "pos": "Rechtes Mittelfeld", "grp": "MF", "ps": "RM", "nr": 16, "fx": 85, "fy": 42.0, "town": "Gundelsheim", "club": "TSV Gundelsheim", "liga": "Kreisliga", "wb": 1, "ab": "sofort", "h": "1,78 m", "foot": "rechts", "s": [21, 6, 8, 1650], "g": [1, 0, 0, 1, 0, 1, 2, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich die Linie entlang marschieren darf."], ["Ich wechsle, weil …", "ich umgezogen bin und näher spielen will."], ["Mein Lieblingsplatz ist …", "Kunstrasen bei Flutlicht."]], "mx": 782.1, "my": 621.9, "km": 6}, {"id": "mehmet", "img": "mehmet", "name": "Mehmet", "ini": "", "age": 20, "pos": "Zentrales Mittelfeld", "grp": "MF", "ps": "ZM", "nr": 6, "fx": 50.0, "fy": 49, "town": "Neckarsulm", "club": "SpVgg Neckarsulm II", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Januar", "h": "1,75 m", "foot": "rechts", "s": [18, 3, 7, 1380], "g": [0, 0, 1, 0, 1, 0, 0, 1], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich viele Ballkontakte bekomme."], ["Ich suche einen Verein, der …", "junge Spieler wirklich einbaut."], ["Neben dem Platz bin ich …", "Azubi zum Mechatroniker."]], "mx": 828.7, "my": 724.5, "km": 13}, {"id": "marco", "img": "marco", "name": "Marco", "ini": "", "age": 19, "pos": "Torwart", "grp": "TW", "ps": "TW", "nr": 1, "fx": 41.5, "fy": 88, "town": "Obergimpern", "club": "TSV Obergimpern", "liga": "Kreisliga", "wb": 1, "ab": "sofort", "h": "1,88 m", "foot": "rechts", "s": [18, 0, 0, 1620], "g": [0, 0, 0, 0, 0, 0, 0, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich mitspielen darf wie ein Feldspieler."], ["Ich suche einen Verein, der …", "mir einen Torwarttrainer gibt."], ["Meine Stärke …", "Elfmeter. Vier gehalten diese Saison."]], "mx": 767.5, "my": 647.6, "km": 4}, {"id": "dario", "img": "dario", "name": "Dario", "ini": "", "age": 27, "pos": "Offensives Mittelfeld", "grp": "MF", "ps": "OM", "nr": 10, "fx": 41.5, "fy": 36, "town": "Heilbronn", "club": "TSG Heilbronn III", "liga": "Kreisliga", "wb": 1, "ab": "ab Sommer", "h": "1,76 m", "foot": "links", "s": [20, 9, 13, 1700], "g": [1, 2, 0, 1, 0, 1, 1, 0], "yes": 0, "q": [["Am besten bin ich, wenn …", "ich zwischen den Linien den Ball bekomme."], ["Mein bestes Tor war …", "ein Freistoß in den Winkel im Derby."], ["Ich suche einen Verein, der …", "Fußball spielen will, nicht nur rennen."]], "mx": 819.2, "my": 779.4, "km": 17}, {"id": "samuel", "img": "samuel", "name": "Samuel", "ini": "", "age": 22, "pos": "Innenverteidiger", "grp": "AB", "ps": "IV", "nr": 4, "fx": 33.0, "fy": 75, "town": "Schwaigern", "club": "TSV Schwaigern", "liga": "Kreisklasse A", "wb": 1, "ab": "sofort", "h": "1,90 m", "foot": "rechts", "s": [23, 2, 1, 2010], "g": [0, 0, 1, 0, 0, 0, 0, 1], "yes": 1, "q": [["Am besten bin ich, wenn …", "es hinten laut wird und ich ordnen darf."], ["Im Kopfball …", "gewinne ich fast alles."], ["Ich suche einen Verein, der …", "Zusammenhalt lebt."]], "mx": 704.2, "my": 778.0, "km": 14}, {"id": "luca", "img": "luca", "name": "Luca", "ini": "", "age": 18, "pos": "Linksaußen", "grp": "ST", "ps": "LA", "nr": 17, "fx": 15, "fy": 25.5, "town": "Waibstadt", "club": "SV Waibstadt A-Jugend", "liga": "A-Jugend", "wb": 1, "ab": "ab Sommer", "h": "1,79 m", "foot": "links", "s": [16, 11, 5, 1240], "g": [2, 1, 0, 1, 1, 0, 2, 1], "yes": 1, "q": [["Ich suche …", "meinen ersten Herrenverein."], ["Am besten bin ich, wenn …", "ich ins Eins-gegen-eins gehen kann."], ["Meine Eltern sagen …", "„Hauptsache, der Fahrweg passt.“"]], "mx": 605.2, "my": 608.5, "km": 13}, {"id": "ben", "img": "ben", "name": "Ben", "ini": "", "age": 24, "pos": "Innenverteidiger", "grp": "AB", "ps": "IV", "nr": 5, "fx": 50.0, "fy": 75, "town": "Bad Wimpfen", "club": "VfB Bad Wimpfen", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Januar", "h": "1,86 m", "foot": "rechts", "s": [22, 3, 2, 1980], "g": [0, 1, 0, 0, 0, 1, 0, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich das Spiel von hinten aufbauen darf."], ["Ich wechsle, weil …", "mein Verein die Erste abmeldet."], ["Nach dem Training …", "trink ich noch eins mit den Jungs."]], "mx": 780.7, "my": 682.2, "km": 7}, {"id": "jamal", "img": "jamal", "name": "Jamal", "ini": "", "age": 26, "pos": "Mittelstürmer", "grp": "ST", "ps": "ST", "nr": 19, "fx": 41.5, "fy": 10, "town": "Eppingen", "club": "VfB Eppingen II", "liga": "Kreisliga", "wb": 1, "ab": "sofort", "h": "1,85 m", "foot": "rechts", "s": [21, 15, 4, 1690], "g": [2, 1, 0, 2, 1, 0, 1, 2], "yes": 1, "q": [["Am besten bin ich, wenn …", "Flanken hoch in den Strafraum kommen."], ["Ich suche einen Verein, der …", "um den Aufstieg spielt."], ["Neben dem Platz bin ich …", "Papa von zwei Jungs, die auch kicken."]], "mx": 600.8, "my": 785.4, "km": 19}, {"id": "daniel", "img": "daniel", "name": "Daniel", "ini": "", "age": 29, "pos": "Defensives Mittelfeld", "grp": "MF", "ps": "DM", "nr": 6, "fx": 50.0, "fy": 62, "town": "Mosbach", "club": "FV Mosbach", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Januar", "h": "1,82 m", "foot": "rechts", "s": [24, 2, 6, 2110], "g": [0, 0, 0, 1, 0, 0, 1, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich vor der Abwehr aufräumen darf."], ["Mein Trainer würde sagen …", "„Der läuft für zwei.“"], ["Ich suche einen Verein, der …", "eine Zweite hat, falls die Arbeit ruft."]], "mx": 771.9, "my": 544.8, "km": 10}, {"id": "nico", "img": "nico", "name": "Nico", "ini": "", "age": 21, "pos": "Rechtsverteidiger", "grp": "AB", "ps": "RV", "nr": 2, "fx": 85, "fy": 56.5, "town": "Haßmersheim", "club": "SV Haßmersheim", "liga": "Kreisklasse B", "wb": 1, "ab": "sofort", "h": "1,78 m", "foot": "rechts", "s": [19, 1, 5, 1560], "g": [0, 0, 0, 0, 1, 0, 0, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich mit nach vorne darf."], ["Ich suche einen Verein, der …", "eine Liga höher spielt."], ["Mein Ritual vor dem Spiel …", "immer der linke Schuh zuerst."]], "mx": 773.4, "my": 600.7, "km": 6}, {"id": "arda", "img": "arda", "name": "Arda", "ini": "", "age": 25, "pos": "Linksverteidiger", "grp": "AB", "ps": "LV", "nr": 3, "fx": 15, "fy": 56.5, "town": "Kirchardt", "club": "SG Kirchardt", "liga": "Kreisklasse B", "wb": 1, "ab": "ab Januar", "h": "1,80 m", "foot": "links", "s": [20, 1, 6, 1710], "g": [0, 0, 1, 0, 0, 0, 0, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "die Außenbahn mir gehört."], ["Ich suche einen Verein, der …", "donnerstags nicht vor 19 Uhr trainiert."], ["Neben dem Platz bin ich …", "Schichtarbeiter, deshalb flexibel planen."]], "mx": 659.0, "my": 710.0, "km": 10}, {"id": "jannik", "img": "jannik", "name": "Jannik", "ini": "", "age": 23, "pos": "Stürmer", "grp": "ST", "ps": "ST", "nr": 12, "fx": 58.5, "fy": 10, "town": "Wiesloch", "club": "FC Wiesloch II", "liga": "Kreisliga", "wb": 1, "ab": "ab Sommer", "h": "1,83 m", "foot": "rechts", "s": [17, 9, 3, 1290], "g": [1, 0, 1, 0, 2, 1, 0, 1], "yes": 0, "q": [["Am besten bin ich, wenn …", "ich mit dem Rücken zum Tor angespielt werde."], ["Ich wechsle, weil …", "ich nach Sinsheim ziehe."], ["Mein Lieblingsspieler …", "jeder, der nach dem Spiel noch aufräumt."]], "mx": 445.7, "my": 610.8, "km": 28}, {"id": "jonas", "img": null, "name": "Jonas", "ini": "JO", "age": 26, "pos": "Innenverteidiger", "grp": "AB", "ps": "IV", "nr": 4, "fx": 67.0, "fy": 75, "town": "Hüffenhardt", "club": "SV Hüffenhardt", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Januar", "h": "1,91 m", "foot": "rechts", "s": [21, 3, 1, 1890], "g": [0, 0, 1, 0, 0, 0, 1, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich laut sein darf."], ["Ich suche einen Verein, der …", "eine junge Truppe hat."], ["Neben dem Platz bin ich …", "Feuerwehrmann."]], "mx": 726.0, "my": 611.9, "km": 3}, {"id": "david", "img": null, "name": "David", "ini": "DA", "age": 23, "pos": "Rechtsverteidiger", "grp": "AB", "ps": "RV", "nr": 2, "fx": 85, "fy": 67.5, "town": "Eppingen", "club": "VfB Eppingen II", "liga": "Kreisliga", "wb": 0, "ab": "bleibt vorerst", "h": "1,79 m", "foot": "rechts", "s": [20, 2, 5, 1700], "g": [0, 0, 0, 1, 0, 0, 0, 1], "yes": 0, "q": [["Am besten bin ich, wenn …", "ich die Linie rauf und runter darf."], ["Ich schaue mich um, weil …", "man ja nie weiß."], ["Mein Trainer würde sagen …", "„Zuverlässig wie ein Uhrwerk.“"]], "mx": 581.6277633959276, "my": 802.9620426943299, "km": 19}, {"id": "niklas", "img": null, "name": "Niklas", "ini": "NI", "age": 25, "pos": "Mittelstürmer", "grp": "ST", "ps": "ST", "nr": 9, "fx": 75.5, "fy": 10, "town": "Mosbach", "club": "FV Mosbach", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Sommer", "h": "1,86 m", "foot": "links", "s": [23, 14, 3, 1810], "g": [2, 0, 1, 1, 2, 0, 1, 1], "yes": 1, "q": [["Am besten bin ich, wenn …", "Flanken kommen."], ["Ich suche einen Verein, der …", "nah an meiner Arbeit trainiert."], ["Mein bestes Tor …", "Fallrückzieher, leider nur im Training."]], "mx": 752.7277633959276, "my": 562.3620426943298, "km": 10}, {"id": "ali", "img": null, "name": "Ali", "ini": "AL", "age": 22, "pos": "Offensives Mittelfeld", "grp": "MF", "ps": "OM", "nr": 10, "fx": 58.5, "fy": 36, "town": "Kirchardt", "club": "SG Kirchardt", "liga": "Kreisklasse B", "wb": 1, "ab": "sofort", "h": "1,74 m", "foot": "rechts", "s": [20, 8, 12, 1590], "g": [1, 1, 0, 2, 0, 1, 0, 1], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich frei spielen darf."], ["Neben dem Platz bin ich …", "immer pünktlich, versprochen."], ["Ich suche einen Verein, der …", "Spaß und Ehrgeiz verbindet."]], "mx": 639.8277633959276, "my": 727.5620426943299, "km": 10}, {"id": "felix", "img": null, "name": "Felix", "ini": "FE", "age": 30, "pos": "Linksverteidiger", "grp": "AB", "ps": "LV", "nr": 3, "fx": 15, "fy": 67.5, "town": "Heilbronn", "club": "TSG Heilbronn III", "liga": "Kreisliga", "wb": 1, "ab": "ab Januar", "h": "1,82 m", "foot": "links", "s": [22, 1, 4, 1950], "g": [0, 0, 0, 0, 1, 0, 0, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich Erfahrung weitergeben kann."], ["Ich suche einen Verein, der …", "keine weiten Auswärtsfahrten hat."], ["Früher …", "Verbandsliga, heute für den Spaß."]], "mx": 800.0277633959276, "my": 796.9620426943299, "km": 17}, {"id": "yannick", "img": null, "name": "Yannick", "ini": "YA", "age": 20, "pos": "Rechtsaußen", "grp": "ST", "ps": "RA", "nr": 7, "fx": 85, "fy": 20.0, "town": "Heidelberg", "club": "SG Heidelberg-Kirchheim", "liga": "Kreisliga", "wb": 1, "ab": "ab Sommer", "h": "1,76 m", "foot": "rechts", "s": [17, 6, 7, 1210], "g": [1, 0, 0, 1, 1, 0, 2, 0], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich Tempo machen kann."], ["Ich suche einen Verein, der …", "mich spielen lässt."], ["Neben dem Platz bin ich …", "Student in Heidelberg."]], "mx": 428.9, "my": 514.7, "km": 32}, {"id": "philipp", "img": null, "name": "Philipp", "ini": "PH", "age": 34, "pos": "Torwart", "grp": "TW", "ps": "TW", "nr": 1, "fx": 58.5, "fy": 88, "town": "Helmstadt", "club": "SV Helmstadt", "liga": "Kreisklasse B", "wb": 1, "ab": "sofort", "h": "1,87 m", "foot": "rechts", "s": [15, 0, 0, 1350], "g": [0, 0, 0, 0, 0, 0, 0, 0], "yes": 1, "q": [["Ich biete …", "Erfahrung, auch gerne als Nummer zwei."], ["Am besten bin ich, wenn …", "ich die Abwehr dirigieren darf."], ["Neben dem Platz bin ich …", "Vater, deshalb kein Sonntag vor 13 Uhr."]], "mx": 613.2, "my": 585.1, "km": 13}, {"id": "sven", "img": null, "name": "Sven", "ini": "SV", "age": 31, "pos": "Zentrales Mittelfeld", "grp": "MF", "ps": "ZM", "nr": 8, "fx": 67.0, "fy": 49, "town": "Aglasterhausen", "club": "FC Aglasterhausen", "liga": "Kreisklasse A", "wb": 1, "ab": "ab Januar", "h": "1,81 m", "foot": "rechts", "s": [23, 4, 8, 2030], "g": [0, 1, 0, 0, 1, 0, 0, 1], "yes": 1, "q": [["Am besten bin ich, wenn …", "ich das Tempo bestimme."], ["Ich suche einen Verein, der …", "eine gute Kabine hat."], ["Mein Trainer würde sagen …", "„Kapitän ohne Binde.“"]], "mx": 656.1, "my": 540.4, "km": 12}], "clubs": [{"id": "sc", "name": "SC Siegelsbach", "short": "SC", "c1": "#0A0A0A", "c2": "#3DFF7A", "town": "Siegelsbach", "liga": "Kreisklasse A", "sucht": ["ST", "IV"], "tr": "Di + Do, 19 Uhr", "platz": "Rasen mit Flutlicht", "trainer": "Markus Weber", "tab": 3, "pkt": 31, "tore": 38, "kader": 24, "bild": "platz1", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "nach jedem Heimspiel die ganze Mannschaft zusammen isst."], ["Wir suchen jemanden, der …", "vorne die Tore macht, die uns zum Aufstieg fehlen."]], "extra": "Fahrgemeinschaft aus Neckarbischofsheim", "mx": 728.8, "my": 639.1, "km": 10}, {"id": "huef", "name": "SV Hüffenhardt", "short": "SVH", "c1": "#1D4ED8", "c2": "#FFFFFF", "town": "Hüffenhardt", "liga": "Kreisklasse A", "sucht": ["TW"], "tr": "Mo + Mi, 19:30 Uhr", "platz": "Rasen", "trainer": "Jens Hofmann", "tab": 6, "pkt": 24, "tore": 29, "kader": 21, "bild": "platz2", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "das halbe Dorf beim Heimspiel zuschaut."], ["Wir suchen jemanden, der …", "sich ins Tor stellt, unser Keeper hört auf."]], "extra": "Vereinsheim mit Biergarten", "mx": 726.0, "my": 611.9, "km": 9}, {"id": "rapp", "name": "FC Bad Rappenau", "short": "FCR", "c1": "#C81E1E", "c2": "#FFFFFF", "town": "Bad Rappenau", "liga": "Kreisliga", "sucht": ["ZM", "LV"], "tr": "Di + Fr, 19 Uhr", "platz": "Kunstrasen", "trainer": "Stefan Maier", "tab": 5, "pkt": 27, "tore": 33, "kader": 26, "bild": "platz1", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "wir drei Herrenteams haben, es gibt für jeden Spielzeit."], ["Unser Ziel …", "oben dranbleiben und junge Spieler entwickeln."]], "extra": "Kunstrasen, ganzjährig bespielbar", "mx": 739.7, "my": 672.6, "km": 12}, {"id": "sins", "name": "SV Sinsheim", "short": "SVS", "c1": "#15803D", "c2": "#FFFFFF", "town": "Sinsheim", "liga": "Kreisklasse B", "sucht": ["ST"], "tr": "Mi + Fr, 19 Uhr", "platz": "Rasen", "trainer": "Oliver Brandt", "tab": 2, "pkt": 33, "tore": 45, "kader": 19, "bild": "platz2", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "wir diese Saison aufsteigen wollen."], ["Wir suchen jemanden, der …", "im Strafraum eiskalt ist."]], "extra": "Aufstiegskandidat", "mx": 577.5, "my": 656.5, "km": 8}, {"id": "oberg", "name": "TSV Obergimpern", "short": "TSV", "c1": "#EAB308", "c2": "#0A0A0A", "town": "Obergimpern", "liga": "Kreisliga", "sucht": ["RV"], "tr": "Di + Do, 19:15 Uhr", "platz": "Rasen", "trainer": "Thomas Klein", "tab": 9, "pkt": 19, "tore": 24, "kader": 22, "bild": "platz1", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "der Zusammenhalt größer ist als die Liga."], ["Nach dem Training …", "gibt es immer was vom Grill."]], "extra": "Familiärer Dorfverein", "mx": 767.5, "my": 647.6, "km": 13}, {"id": "kirch", "name": "SG Kirchardt", "short": "SGK", "c1": "#1E3A8A", "c2": "#FACC15", "town": "Kirchardt", "liga": "Kreisklasse B", "sucht": ["ST", "OM"], "tr": "Mo + Do, 19 Uhr", "platz": "Kunstrasen", "trainer": "Ahmet Yilmaz", "tab": 4, "pkt": 28, "tore": 36, "kader": 20, "bild": "platz2", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "wir die jüngste Mannschaft der Liga sind."], ["Wir suchen jemanden, der …", "Ideen hat, wenn es eng wird."]], "extra": "Junge Mannschaft, Schnitt 23", "mx": 659.0, "my": 710.0, "km": 10}, {"id": "mosb", "name": "FV Mosbach", "short": "FVM", "c1": "#991B1B", "c2": "#0A0A0A", "town": "Mosbach", "liga": "Kreisklasse A", "sucht": ["IV"], "tr": "Di + Do, 19:30 Uhr", "platz": "Rasen mit Flutlicht", "trainer": "Frank Wagner", "tab": 7, "pkt": 22, "tore": 27, "kader": 23, "bild": "platz1", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "wir eine eigene Ü32 für später haben."], ["Wir suchen jemanden, der …", "hinten Ruhe reinbringt."]], "extra": "Zweite Mannschaft vorhanden", "mx": 771.9, "my": 544.8, "km": 15}, {"id": "epp", "name": "VfB Eppingen", "short": "VfB", "c1": "#FFFFFF", "c2": "#B91C1C", "town": "Eppingen", "liga": "Kreisliga", "sucht": ["LA"], "tr": "Mo + Mi, 19 Uhr", "platz": "Kunstrasen", "trainer": "Daniel Roth", "tab": 1, "pkt": 36, "tore": 49, "kader": 27, "bild": "platz2", "yes": 0, "q": [["Bei uns ist es besonders, weil …", "wir Tabellenführer sind und es bleiben wollen."], ["Wir suchen jemanden, der …", "auf links durchbricht."]], "extra": "Tabellenführer", "mx": 600.8, "my": 785.4, "km": 18}, {"id": "waib", "name": "SV Waibstadt", "short": "SVW", "c1": "#065F46", "c2": "#0A0A0A", "town": "Waibstadt", "liga": "Kreisklasse A", "sucht": ["ST", "ZM"], "tr": "Di + Fr, 19 Uhr", "platz": "Rasen", "trainer": "Peter Schäfer", "tab": 8, "pkt": 21, "tore": 26, "kader": 21, "bild": "platz1", "yes": 1, "q": [["Bei uns ist es besonders, weil …", "unsere A-Jugend jedes Jahr Spieler hochbringt."], ["Wir suchen jemanden, der …", "vorangeht und den Jungen hilft."]], "extra": "Starke eigene Jugend", "mx": 605.2, "my": 608.5, "km": 3}], "home": {"x": 728.8, "y": 639.1}, "me": {"x": 638.3, "y": 608.2}, "pxkm": 10.0248};
+const $ = id => document.getElementById(id);
+const PL = D.players, CL = D.clubs, byP = id => PL.find(p => p.id === id), byC = id => CL.find(c => c.id === id);
+const SC = byC('sc'), ME = byP('lukas');
+const ph = $('ph'), scr = $('scr');
+
+/* ---------- Icons ---------- */
+const I = {
+  ent:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 4-4 2 2-4z"/>',
+  such:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5-5"/>',
+  anf:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+  chat:'<path d="M4 5h16v11H8l-4 4z"/>',
+  ver:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  check:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>'
+};
+const ic = (n, sw) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const crest = (c, w, h) => `<svg class="crest" viewBox="0 0 100 116" width="${w||40}" height="${h||46}" aria-hidden="true"><path d="M50 3l44 12v34c0 32-20 54-44 64C26 103 6 81 6 49V15z" fill="${c.c1}" stroke="${c.c1==='#FFFFFF'?'#0A0A0A':'#fff'}" stroke-width="4"/><path d="M50 3l44 12v34c0 32-20 54-44 64z" fill="${c.c2}" opacity=".92"/><path d="M6 60h88" stroke="${c.c2}" stroke-width="0"/><text x="50" y="${c.short.length>2?66:70}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="${c.short.length>2?30:38}" fill="${c.c1==='#FFFFFF'?'#0A0A0A':'#fff'}" stroke="${c.c1}" stroke-width="1.5" paint-order="stroke">${c.short}</text></svg>`;
+const avP = (p, cls) => p.img ? `<div class="av ${cls||''}" style="background-image:url(img/${p.img}.jpg)"></div>` : `<div class="av ${cls||''}">${p.ini}</div>`;
+const avC = (c, cls) => `<div class="av c ${cls||''}">${crest(c, cls==='s'?36:46, cls==='s'?42:52)}</div>`;
+const avX = (who, cls) => who.c1 ? avC(who, cls) : avP(who, cls);
+
+/* ---------- Zustand ---------- */
+const S = {
+  role:null, tab:'ent', mode:'k', idx:0, cidx:0, anfSeg:'erh',
+  f:{grp:'', km:25, wb:true, view:'karte'}, pf:{km:25, mine:false}, sel:null,
+  // Verein
+  sent:{}, saved:new Set(['luca','marco']),
+  inc:[{id:'jamal', msg:'Hallo, ich wohne jetzt in Eppingen und suche einen Verein in der Nähe. Darf ich mal mittrainieren?', t:'vor 2 Std.'},
+       {id:'luca', msg:'Ich komme im Sommer aus der A-Jugend und suche meinen ersten Herrenverein. Ihr spielt ja oben mit!', t:'gestern'},
+       {id:'philipp', msg:'Falls ihr einen erfahrenen Keeper als Nummer zwei braucht, meldet euch gerne.', t:'Mo'}],
+  // Spieler
+  psent:{}, psaved:new Set(),
+  pinc:[{id:'sc', msg:'Hi Lukas, deine 17 Tore sind uns aufgefallen. Wir suchen für die Rückrunde genau so einen Stürmer. Lust auf ein Probetraining?', t:'vor 1 Std.', from:'Markus Weber, Trainer'},
+        {id:'mosb', msg:'Servus Lukas, wir bauen gerade für die neue Saison auf. Hättest du Lust auf ein Gespräch?', t:'gestern', from:'Frank Wagner, Trainer'}],
+  me:{wb:true, verify:'ok', q:ME.q.map(x=>x.slice()), video:false},
+  chats:{}, open:null, unread:{club:new Set(['ben']), player:new Set(['kirch'])}, replyN:0
+};
+const now = () => new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+// Vorbereitete Chats
+S.chats['club:ben'] = {who:'ben', last:'gestern', msgs:[
+  {f:'sys', t:'Match am 15.12. · Ben hat eure Anfrage angenommen'},
+  {f:'me', t:'Hi Ben, schön, dass es passt! Wir trainieren dienstags und donnerstags um 19 Uhr.'},
+  {f:'th', t:'Klingt gut. Ich wechsle im Januar, mein Verein meldet die Erste ab.'},
+  {f:'me', card:{type:'pt', opts:['Di, 19:00','Do, 19:00'], pick:'Do, 19:00', st:'ok'}},
+  {f:'th', t:'Donnerstag bin ich da. Soll ich Kunstrasenschuhe mitbringen?'}]};
+S.chats['club:dario'] = {who:'dario', last:'Mo', msgs:[
+  {f:'sys', t:'Match am 14.12. · Dario hat eure Anfrage angenommen'},
+  {f:'me', t:'Hallo Dario, dein Freistoß im Derby war stark. Wie sieht es bei dir ab Sommer aus?'},
+  {f:'th', t:'Ich schaue mich um, will aber erst die Saison sauber zu Ende spielen. Erzählt gern mehr über euch.'}]};
+S.chats['player:kirch'] = {who:'kirch', last:'gestern', msgs:[
+  {f:'sys', t:'Match am 16.12. · SG Kirchardt hat dein Interesse angenommen'},
+  {f:'th', t:'Hey Lukas, Ahmet hier, Trainer der SG. Wir sind die jüngste Truppe der Liga und suchen vorne noch Verstärkung.'},
+  {f:'me', t:'Hi Ahmet, klingt spannend. Wie oft trainiert ihr?'},
+  {f:'th', t:'Montag und Donnerstag, 19 Uhr auf Kunstrasen. Komm doch nächsten Montag vorbei!'}]};
+
+/* ---------- Helfer ---------- */
+let tt;
+function toast(t){ const el=$('toast'); el.querySelector('span').textContent=t; el.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('on'),2200); }
+const ck = key => S.role+':'+key;
+function lastMsg(c){ const m=[...c.msgs].reverse().find(m=>m.f!=='sys'); if(!m) return ''; if(m.card) return m.card.type==='pt'?'Probetraining-Termin':m.card.type==='addr'?'Treffpunkt geteilt':m.card.type==='wc'?'Wechsel-Check':'Statistik geteilt'; return (m.f==='me'?'Du: ':'')+m.t; }
+
+/* ---------- Tabs ---------- */
+const TABS = { club:[['ent','Entdecken'],['such','Suche'],['anf','Anfragen'],['chat','Chats'],['ver','Verein']],
+               player:[['ent','Vereine'],['such','Karte'],['anf','Anfragen'],['chat','Chats'],['me','Profil']] };
+function badges(){
+  if(S.role==='club') return {anf:S.inc.length, chat:S.unread.club.size};
+  return {anf:S.pinc.length, chat:S.unread.player.size};
+}
+function renderTabs(){
+  const b=badges();
+  $('tabs').innerHTML = TABS[S.role].map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${ic(k==='me'?'me':k==='ver'?'ver':k)}${l}${b[k]?`<span class="badge">${b[k]}</span>`:''}</button>`).join('');
+}
+function go(t){ S.tab=t; S.sel=null; closePeek(); render(); scr.scrollTop=0; }
+
+/* ---------- Render ---------- */
+function render(){
+  renderTabs();
+  const r=S.role, t=S.tab;
+  let h='';
+  if(t==='ent') h = r==='club' ? viewEntClub() : viewEntPlayer();
+  if(t==='such') h = viewSearch();
+  if(t==='anf') h = r==='club' ? viewAnfClub() : viewAnfPlayer();
+  if(t==='chat') h = viewChats();
+  if(t==='ver') h = viewClub();
+  if(t==='me') h = viewMe();
+  scr.innerHTML = h;
+  const showAct = t==='ent' && S.mode==='k';
+  $('act').hidden = !showAct;
+  if(showAct) $('go').textContent = r==='club' ? 'Anfrage senden' : 'Interesse zeigen';
+  if(t==='such') drawMap();
+  tour();
+}
+
+/* Entdecken: Verein sieht Spieler */
+function deckP(){ return PL.filter(p=>p.id!=='lukas'||true); }
+function cardP(p){
+  const mx=Math.max(1,...p.g), sv=S.saved.has(p.id), st=S.sent[p.id];
+  return `<div class="photo" id="sw">${p.img?`<img src="img/${p.img}.jpg" alt="Foto von ${p.name}" draggable="false">`:`<div class="noimg">${p.ini}</div>`}<div class="fade"></div>
+    ${p.wb?'<span class="otc"><i></i>OFFEN FÜR WECHSEL</span>':''}
+    <button class="save ${sv?'on':''}" data-a="save" data-id="${p.id}" aria-label="Merken">${ic('star', 2.2)}</button>
+    <span class="stamp l">WEITER</span><span class="stamp r">ANFRAGE</span>
+    <div class="who"><h3>${p.name}, ${p.age}</h3><p>${p.pos} · Nr. ${p.nr}<br>${p.club} · ${p.liga} · ${p.km} km</p></div></div>
+   <div class="facts">${st?`<span class="k">Anfrage ${stLabel(st.st)}</span>`:''}<span>${p.h}</span><span>${p.foot}</span><span>${p.wb?'frei '+p.ab:p.ab}</span><span>${p.town}</span></div>
+   ${prompt(p,0)}
+   <div class="blk"><div class="h"><b>Saison 25/26</b><span>letzte 8 Spiele</span></div>
+     <div class="nums"><div><b>${p.s[0]}</b><span>Spiele</span></div><div><b class="${p.grp==='TW'?'':'k'}">${p.grp==='TW'?Math.round(p.s[0]*.35):p.s[1]}</b><span>${p.grp==='TW'?'zu null':'Tore'}</span></div><div><b>${p.grp==='TW'?Math.round(p.s[0]*1.2):p.s[2]}</b><span>${p.grp==='TW'?'Gegentore':'Vorlagen'}</span></div><div><b>${p.s[3].toLocaleString('de-DE')}</b><span>Minuten</span></div></div>
+     ${p.grp==='TW'?'':`<div class="bars">${p.g.map((x,i)=>`<i class="${x?'t':''}" style="height:${x?Math.max(20,x/mx*100):8}%;animation-delay:${i*45}ms"></i>`).join('')}</div><div class="lbl"><span>8. Spieltag</span><span>15. Spieltag</span></div>`}
+     <div class="ok">${ic('check',2.6)}<span>selbst eingetragen, <b>vom Trainer bestätigt</b></span></div></div>
+   ${prompt(p,1)}${prompt(p,2)}`;
+}
+const prompt = (p,i) => `<div class="pr"><small>${p.q[i][0]}</small><div>${p.q[i][1]}</div><button class="like" data-a="likeq" data-q="${i}" aria-label="Auf diesen Satz antworten">${ic('heart',2)}</button></div>`;
+const stLabel = s => ({gesendet:'gesendet', gesehen:'gesehen', ok:'angenommen', no:'abgelehnt'})[s];
+function viewEntClub(){
+  const head = `<div class="hdr"><div class="logo">MATCH<em>D</em></div><div class="seg" role="group" aria-label="Ansicht"><button data-a="mode" data-m="k" class="${S.mode==='k'?'on':''}">Karten</button><button data-a="mode" data-m="l" class="${S.mode==='l'?'on':''}">Liste</button></div></div>`;
+  if(S.mode==='k') return head + `<div class="card" id="card">${cardP(PL[S.idx])}</div>`;
+  const rows=[...PL].sort((a,b)=>a.km-b.km);
+  return head + `<div class="sum">${rows.length} Spieler im Umkreis · nach Entfernung</div>` + rows.map(rowP).join('') + '<div class="foot">Das waren alle Spieler bis 40 km.</div>';
+}
+const rowP = p => `<button class="row" data-a="openp" data-id="${p.id}">${avP(p,p.wb?'o':'')}<div class="t"><b>${p.name}, ${p.age}</b><span>${p.wb?'<i class="wbd"></i>':''}${p.pos} · ${p.liga}</span><span>${p.grp==='TW'?p.s[0]+' Spiele':p.s[1]+' Tore · '+p.s[2]+' Vorlagen'}</span></div><div class="km">${p.km}<small>km</small></div></button>`;
+
+/* Entdecken: Spieler sieht Vereine */
+const CDECK = CL;
+function cardC(c){
+  const mine = c.sucht.includes('ST'), st=S.psent[c.id];
+  const lab = {ST:'STURM',IV:'INNENVERTEIDIGUNG',TW:'TOR',ZM:'MITTELFELD',LV:'LINKSVERTEIDIGER',RV:'RECHTSVERTEIDIGER',OM:'ZEHNER',LA:'LINKSAUSSEN'};
+  return `<div class="photo club" id="sw"><img src="img/${c.bild}.jpg" alt="" draggable="false"><div class="tint" style="background:${c.c1==='#FFFFFF'?c.c2:c.c1}"></div><div class="fade"></div>${crest(c,120,138)}
+    <div class="sucht">${c.sucht.map(s=>`<span class="${s==='ST'?'me':''}">SUCHT ${lab[s]}</span>`).join('')}</div>
+    <button class="save ${S.psaved.has(c.id)?'on':''}" data-a="psave" data-id="${c.id}" aria-label="Merken">${ic('star',2.2)}</button>
+    <span class="stamp l">WEITER</span><span class="stamp r">INTERESSE</span>
+    <div class="who"><h3 style="font-size:46px">${c.name}</h3><p>${c.liga} · ${c.town} · ${c.km} km von dir</p></div></div>
+   <div class="facts">${mine?'<span class="k">sucht deine Position</span>':''}${st?`<span class="k">Interesse ${stLabel(st.st)}</span>`:''}<span>${c.tr}</span><span>${c.platz}</span><span>${c.extra}</span></div>
+   <div class="pr"><small>${c.q[0][0]}</small><div>${c.q[0][1]}</div><button class="like" data-a="likec" aria-label="Interesse zeigen">${ic('heart',2)}</button></div>
+   <div class="blk"><div class="h"><b>Saison 25/26</b><span>${c.liga}</span></div>
+     <div class="nums"><div><b class="k">${c.tab}.</b><span>Tabelle</span></div><div><b>${c.pkt}</b><span>Punkte</span></div><div><b>${c.tore}</b><span>Tore</span></div><div><b>${c.kader}</b><span>im Kader</span></div></div>
+     <div class="ok">${ic('check',2.6)}<span>Verein <b>verifiziert</b> über den Verband</span></div></div>
+   <div class="pr"><small>${c.q[1][0]}</small><div>${c.q[1][1]}</div><button class="like" data-a="likec" aria-label="Interesse zeigen">${ic('heart',2)}</button></div>
+   <div class="trow"><div class="av s">${c.trainer.split(' ').map(x=>x[0]).join('')}</div><div><b>${c.trainer}</b><span>Trainer · antwortet meist am selben Tag</span></div></div>`;
+}
+function viewEntPlayer(){
+  const head = `<div class="hdr"><div class="logo">MATCH<em>D</em></div><div class="seg" role="group" aria-label="Ansicht"><button data-a="mode" data-m="k" class="${S.mode==='k'?'on':''}">Karten</button><button data-a="mode" data-m="l" class="${S.mode==='l'?'on':''}">Liste</button></div></div>`;
+  if(S.mode==='k') return head + `<div class="card" id="card">${cardC(CL[S.cidx])}</div>`;
+  const rows=[...CL].sort((a,b)=>a.km-b.km);
+  return head + `<div class="sum">${rows.length} Vereine suchen gerade · nach Entfernung</div>` + rows.map(rowC).join('');
+}
+const rowC = c => `<button class="row" data-a="openc" data-id="${c.id}">${avC(c)}<div class="t"><b>${c.name}</b><span>${c.liga} · ${c.tab}. Platz</span><span>${c.sucht.includes('ST')?'<i class="wbd"></i>sucht deine Position':'sucht '+c.sucht.join(', ')}</span></div><div class="km">${c.km}<small>km</small></div></button>`;
+
+/* Suche */
+function viewSearch(){
+  if(S.role==='club'){
+    const f=S.f, G=[['','Alle'],['TW','Tor'],['AB','Abwehr'],['MF','Mittelfeld'],['ST','Sturm']];
+    return `<div class="hdr"><div class="vh">Suche</div></div>
+     <div class="flt"><div class="chips">${G.map(([g,l])=>`<button data-a="grp" data-g="${g}" class="${f.grp===g?'on':''}">${l}</button>`).join('')}</div>
+      <label class="rng" for="km"><span>Umkreis um Siegelsbach</span><b id="kmv">${f.km} km</b></label><input type="range" id="km" min="5" max="45" step="5" value="${f.km}">
+      <label class="tg"><span>Nur wechselbereit</span><input type="checkbox" class="sw" id="wb" ${f.wb?'checked':''}></label></div>
+     <div class="seg wide"><button data-a="sview" data-v="karte" class="${f.view==='karte'?'on':''}">Radar-Karte</button><button data-a="sview" data-v="feld" class="${f.view==='feld'?'on':''}">Spielfeld</button></div>
+     <div class="cnt" id="cnt"></div><div class="field" id="field"></div>`;
+  }
+  const f=S.pf;
+  return `<div class="hdr"><div class="vh">Karte</div></div>
+   <div class="flt"><label class="rng" for="km"><span>Umkreis um Neckarbischofsheim</span><b id="kmv">${f.km} km</b></label><input type="range" id="km" min="5" max="45" step="5" value="${f.km}">
+   <label class="tg"><span>Nur Vereine, die einen Stürmer suchen</span><input type="checkbox" class="sw" id="wb" ${f.mine?'checked':''}></label></div>
+   <div class="cnt" id="cnt"></div><div class="field" id="field"></div>`;
+}
+function filtP(){ const f=S.f; return PL.filter(p=>(!f.grp||p.grp===f.grp)&&p.km<=f.km&&(!f.wb||p.wb)); }
+function filtC(){ const f=S.pf; return CL.filter(c=>c.km<=f.km&&(!f.mine||c.sucht.includes('ST'))); }
+function drawMap(){
+  const club=S.role==='club', km=club?S.f.km:S.pf.km;
+  const items = club ? PL : CL, ok = new Set((club?filtP():filtC()).map(x=>x.id));
+  $('kmv') && ($('kmv').textContent=km+' km');
+  $('cnt').innerHTML = `<span>${ok.size}</span> ${club?'Spieler passen':'Vereine in deiner Nähe'}`;
+  const hi='#0A9A45', ring='#F5B700';
+  const defs = `<defs>${PL.filter(p=>p.img).map(p=>`<pattern id="im-${p.id}" width="1" height="1" patternContentUnits="objectBoundingBox"><image href="img/${p.img}.jpg" width="1" height="1" preserveAspectRatio="xMidYMin slice"/></pattern>`).join('')}</defs>`;
+  let svg;
+  if(club && S.f.view==='feld'){
+    const W=340,H=440, stripes=Array.from({length:8},(_,i)=>`<rect x="0" y="${i*55}" width="${W}" height="27.5" fill="rgba(255,255,255,.05)"/>`).join('');
+    const dot=p=>{const on=ok.has(p.id), x=p.fx/100*W, y=p.fy/100*H, r=S.sel===p.id?16:13;return `<g class="dotp" data-a="pick" data-id="${p.id}" opacity="${on?1:.2}" ${on?'':'style="pointer-events:none"'}><circle cx="${x}" cy="${y}" r="${r+3}" fill="${p.wb?ring:'#fff'}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${p.img?`url(#im-${p.id})`:'#0A0A0A'}"/>${p.img?'':`<text x="${x}" y="${y+5}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="13" fill="#fff">${p.ini}</text>`}<text x="${x}" y="${y+r+14}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="11" fill="#fff">${p.name}</text></g>`;};
+    svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spielfeld mit passenden Spielern">${defs}<rect width="${W}" height="${H}" fill="#1f6b3f"/>${stripes}<g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"><rect x="14" y="14" width="${W-28}" height="${H-28}" rx="4"/><line x1="14" y1="${H/2}" x2="${W-14}" y2="${H/2}"/><circle cx="${W/2}" cy="${H/2}" r="44"/><rect x="${W/2-80}" y="14" width="160" height="62"/><rect x="${W/2-80}" y="${H-76}" width="160" height="62"/></g>${[...PL].sort((a,b)=>ok.has(a.id)-ok.has(b.id)).map(dot).join('')}</svg>`;
+  } else {
+    const C0 = club ? D.home : D.me;
+    const W=340,H=380, hw=Math.max(12,km*1.25)*D.pxkm, vw=2*hw, vh=vw*H/W, f=vw/W, x0=C0.x-hw, y0=C0.y-vh/2, RR=hw*1.6;
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rings=[5,10,25,50].filter(r=>r*D.pxkm<hw*1.4).map(r=>`<circle cx="${C0.x}" cy="${C0.y}" r="${r*D.pxkm}" fill="none" stroke="#0b2017" stroke-opacity=".42" stroke-width="${1.3*f}" stroke-dasharray="${4*f} ${4*f}"/><text x="${C0.x+4*f}" y="${C0.y-r*D.pxkm-3*f}" font-family="Barlow" font-weight="600" font-size="${9*f}" fill="#0b2017" fill-opacity=".6" stroke="#fff" stroke-width="${2.5*f}" paint-order="stroke">${r}</text>`).join('');
+    const cross=`<line x1="${C0.x-RR}" y1="${C0.y}" x2="${C0.x+RR}" y2="${C0.y}" stroke="#0b2017" stroke-opacity=".2" stroke-width="${f}"/><line x1="${C0.x}" y1="${C0.y-RR}" x2="${C0.x}" y2="${C0.y+RR}" stroke="#0b2017" stroke-opacity=".2" stroke-width="${f}"/>`;
+    const sweep=`<defs><linearGradient id="swg" gradientUnits="userSpaceOnUse" x1="${C0.x}" y1="${C0.y-RR}" x2="${C0.x+RR*.48}" y2="${C0.y-RR*.88}"><stop offset="0" stop-color="${hi}" stop-opacity="0"/><stop offset="1" stop-color="${hi}" stop-opacity=".3"/></linearGradient></defs><g><path d="M${C0.x} ${C0.y} L${C0.x} ${C0.y-RR} A${RR} ${RR} 0 0 1 ${C0.x+RR*Math.sin(.5)} ${C0.y-RR*Math.cos(.5)} Z" fill="url(#swg)"/><line x1="${C0.x}" y1="${C0.y}" x2="${C0.x+RR*Math.sin(.5)}" y2="${C0.y-RR*Math.cos(.5)}" stroke="${hi}" stroke-opacity=".55" stroke-width="${1.5*f}"/>${still?'':`<animateTransform attributeName="transform" type="rotate" from="0 ${C0.x} ${C0.y}" to="360 ${C0.x} ${C0.y}" dur="5s" repeatCount="indefinite"/>`}</g>`;
+    const ping=still?'':`<circle cx="${C0.x}" cy="${C0.y}" r="${15*f}" fill="none" stroke="${hi}" stroke-width="${2*f}"><animate attributeName="r" from="${15*f}" to="${km*D.pxkm}" dur="2.5s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" from=".6" to="0" dur="2.5s" repeatCount="indefinite"/></circle>`;
+    const mk = x => {const on=ok.has(x.id), r=(S.sel===x.id?14:10)*f, isC=!!x.c1;
+      const inner = isC ? `<circle cx="${x.mx}" cy="${x.my}" r="${r}" fill="${x.c1}"/><path d="M${x.mx} ${x.my-r} A${r} ${r} 0 0 1 ${x.mx} ${x.my+r} Z" fill="${x.c2}"/><text x="${x.mx}" y="${x.my+3.5*f}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="${(x.short.length>2?8:10)*f}" fill="${x.c1==='#FFFFFF'?'#0A0A0A':'#fff'}" stroke="${x.c1}" stroke-width="${.8*f}" paint-order="stroke">${x.short}</text>`
+        : `<circle cx="${x.mx}" cy="${x.my}" r="${r}" fill="${x.img?`url(#im-${x.id})`:'#0A0A0A'}"/>${x.img?'':`<text x="${x.mx}" y="${x.my+4*f}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="${11*f}" fill="#fff">${x.ini}</text>`}`;
+      return `<g class="dotp" data-a="pick" data-id="${x.id}" opacity="${on?1:.28}" ${on?'':'style="pointer-events:none"'}><circle cx="${x.mx}" cy="${x.my}" r="${r+3*f}" fill="${isC?(x.sucht.includes('ST')?ring:'#fff'):(x.wb?ring:'#fff')}"/>${inner}${(km<=15||S.sel===x.id)?`<text x="${x.mx}" y="${x.my+r+14*f}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="${10*f}" fill="#111" stroke="#fff" stroke-width="${3*f}" paint-order="stroke">${isC?x.town:x.name}</text>`:''}</g>`;};
+    const centre = club ? `<circle cx="${C0.x}" cy="${C0.y}" r="${15*f}" fill="#0A0A0A" stroke="#fff" stroke-width="${3*f}"/><text x="${C0.x}" y="${C0.y+4.5*f}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="${12*f}" fill="#3DFF7A">SC</text>`
+      : `<circle cx="${C0.x}" cy="${C0.y}" r="${15*f}" fill="url(#im-lukas)" stroke="#3DFF7A" stroke-width="${3.5*f}"/><text x="${C0.x}" y="${C0.y+15*f+13*f}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="${10*f}" fill="#111" stroke="#fff" stroke-width="${3*f}" paint-order="stroke">Du</text>`;
+    const list = (club?PL:CL).filter(x=>!club||x.id!=='zz');
+    svg=`<svg viewBox="${x0} ${y0} ${vw} ${vh}" role="img" aria-label="Karte mit Radar" style="background:#e8e4dc">${defs}<image href="img/karte.jpg" x="0" y="0" width="1536" height="1280"/><rect x="${x0}" y="${y0}" width="${vw}" height="${vh}" fill="#fff" fill-opacity=".2"/>${rings}${cross}${sweep}${ping}<circle cx="${C0.x}" cy="${C0.y}" r="${km*D.pxkm}" fill="${hi}" fill-opacity=".08" stroke="${hi}" stroke-width="${2.5*f}"/><text x="${C0.x}" y="${C0.y-km*D.pxkm-6*f}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="${11*f}" fill="${hi}" stroke="#fff" stroke-width="${3*f}" paint-order="stroke">${km} km</text>${[...list].sort((a,b)=>ok.has(a.id)-ok.has(b.id)).map(mk).join('')}${centre}</svg><div class="osm">Punkte zeigen die Ortsmitte, nie die Wohnadresse · © OpenStreetMap-Mitwirkende</div>`;
+  }
+  $('field').innerHTML=svg;
+  peek();
+}
+function closePeek(){ $('peek').hidden=true; }
+function peek(){
+  const el=$('peek');
+  if(!S.sel || S.tab!=='such'){ el.hidden=true; return; }
+  if(S.role==='club'){ const p=byP(S.sel); if(!filtP().includes(p)){el.hidden=true;return;}
+    el.innerHTML=`${avP(p,p.wb?'o':'')}<div class="t"><b>${p.name}, ${p.age}</b><span>${p.pos}</span><span>${p.town} · ${p.km} km</span></div><button class="go2" data-a="openp" data-id="${p.id}">Profil</button><button class="cl" data-a="unpick" aria-label="Schließen">✕</button>`;
+  } else { const c=byC(S.sel); if(!filtC().includes(c)){el.hidden=true;return;}
+    el.innerHTML=`${avC(c)}<div class="t"><b>${c.name}</b><span>${c.liga} · sucht ${c.sucht.join(', ')}</span><span>${c.town} · ${c.km} km</span></div><button class="go2" data-a="openc" data-id="${c.id}">Ansehen</button><button class="cl" data-a="unpick" aria-label="Schließen">✕</button>`; }
+  el.hidden=false;
+}
+
+/* Anfragen */
+function viewAnfClub(){
+  const sent=Object.entries(S.sent).sort((a,b)=>b[1].ts-a[1].ts);
+  const seg=`<div class="seg wide" role="group" aria-label="Anfragen"><button data-a="aseg" data-s="erh" class="${S.anfSeg==='erh'?'on':''}">Erhalten<i>${S.inc.length}</i></button><button data-a="aseg" data-s="ges" class="${S.anfSeg==='ges'?'on':''}">Gesendet<i>${sent.length}</i></button><button data-a="aseg" data-s="mer" class="${S.anfSeg==='mer'?'on':''}">Gemerkt<i>${S.saved.size}</i></button></div>`;
+  let body='';
+  if(S.anfSeg==='erh') body = S.inc.length ? S.inc.map(r=>{const p=byP(r.id);return `<div class="inc"><div class="top">${avP(p,p.wb?'o':'')}<button class="t" data-a="openp" data-id="${p.id}"><b>${p.name}, ${p.age} · ${p.pos}</b><span>${p.club} · ${p.km} km · ${r.t}</span></button></div><q>${r.msg}</q><div class="btns"><button data-a="decl" data-id="${p.id}">Absagen</button><button class="y" data-a="acc" data-id="${p.id}">Annehmen</button></div></div>`;}).join('')
+     : '<div class="empty"><b>Alles beantwortet</b>Neue Bewerbungen von Spielern landen hier.</div>';
+  if(S.anfSeg==='ges') body = sent.length ? sent.map(([id,s])=>{const p=byP(id);return `<button class="row" data-a="openp" data-id="${id}">${avP(p,p.wb?'o':'')}<div class="t"><b>${p.name}, ${p.age}</b><span>${s.pos} · ${s.msg}</span></div><span class="pill ${s.st==='ok'?'ok2':s.st==='gesehen'?'seen':s.st==='no'?'no':''}">${stLabel(s.st)}</span></button>`;}).join('')
+     : '<div class="empty"><b>Noch nichts gesendet</b>Unter „Entdecken“ auf „Anfrage senden“ tippen oder auf das Herz an einem Satz.</div>';
+  if(S.anfSeg==='mer') body = S.saved.size ? [...S.saved].map(id=>rowP(byP(id))).join('') : '<div class="empty"><b>Keine gemerkten Spieler</b>Tipp auf den Stern oben rechts auf einem Profil.</div>';
+  return `<div class="hdr"><div class="vh">Anfragen</div></div>${seg}<div style="margin-top:8px">${body}</div>`;
+}
+function viewAnfPlayer(){
+  const sent=Object.entries(S.psent).sort((a,b)=>b[1].ts-a[1].ts);
+  const seg=`<div class="seg wide" role="group" aria-label="Anfragen"><button data-a="aseg" data-s="erh" class="${S.anfSeg==='erh'?'on':''}">Von Vereinen<i>${S.pinc.length}</i></button><button data-a="aseg" data-s="ges" class="${S.anfSeg==='ges'?'on':''}">Dein Interesse<i>${sent.length}</i></button></div>`;
+  let body='';
+  if(S.anfSeg!=='ges') body = S.pinc.length ? S.pinc.map(r=>{const c=byC(r.id);return `<div class="inc"><div class="top">${avC(c)}<button class="t" data-a="openc" data-id="${c.id}"><b>${c.name}</b><span>${c.liga} · ${c.km} km · ${r.t}</span></button></div><q>${r.msg}<br><small style="color:var(--tx2)">${r.from}</small></q><div class="btns"><button data-a="pdecl" data-id="${c.id}">Absagen</button><button class="y" data-a="pacc" data-id="${c.id}">Annehmen</button></div></div>`;}).join('')
+     : '<div class="empty"><b>Alles beantwortet</b>Wenn ein Verein dich anfragt, siehst du es hier.</div>';
+  else body = sent.length ? sent.map(([id,s])=>{const c=byC(id);return `<button class="row" data-a="openc" data-id="${id}">${avC(c)}<div class="t"><b>${c.name}</b><span>${s.msg}</span></div><span class="pill ${s.st==='ok'?'ok2':s.st==='gesehen'?'seen':''}">${stLabel(s.st)}</span></button>`;}).join('')
+     : '<div class="empty"><b>Noch kein Interesse gezeigt</b>Unter „Vereine“ auf „Interesse zeigen“ tippen.</div>';
+  return `<div class="hdr"><div class="vh">Anfragen</div></div>${seg}<div style="margin-top:8px">${body}</div>`;
+}
+
+/* Chats */
+function viewChats(){
+  const list=Object.entries(S.chats).filter(([k])=>k.startsWith(S.role+':')).reverse();
+  const un=S.unread[S.role];
+  const rows=list.map(([k,c])=>{const w=S.role==='club'?byP(c.who):byC(c.who);return `<button class="row" data-a="chat" data-id="${c.who}">${avX(w, S.role==='club'&&w.wb?'o':'')}<div class="t"><b>${w.name}</b><span>${lastMsg(c)}</span></div><div class="tm">${c.last}${un.has(c.who)?'<i></i>':''}</div></button>`;}).join('');
+  return `<div class="hdr"><div class="vh">Chats</div></div>${rows||'<div class="empty"><b>Noch keine Chats</b>Chats starten nach einem Match.</div>'}`;
+}
+const QUICK = { club:[['pt','📅 Probetraining'],['addr','📍 Treffpunkt'],['wc','🔁 Wechsel-Check'],['ask','❓ Position fragen']],
+                player:[['ja','👍 Ich komme'],['fahr','🚗 Fahrgemeinschaft?'],['stats','📊 Statistik teilen'],['ask','❓ Wie viele im Kader?']] };
+const REPLIES = { club:['Klingt gut, erzählt mal mehr über die Mannschaft.','Wann wäre das nächste Training?','Passt, ich bin dabei 👍','Wie viele seid ihr aktuell im Kader?','Super, danke für die schnelle Antwort!'],
+                  player:['Super, wir freuen uns auf dich!','Bring Kunstrasen- und Hallenschuhe mit.','Melde dich jederzeit, wenn du Fragen hast.','Die Jungs sind schon gespannt 😄'] };
+function openChat(who){
+  S.open=who; S.unread[S.role].delete(who);
+  const c=S.chats[ck(who)], w=S.role==='club'?byP(who):byC(who);
+  $('chav').innerHTML=avX(w,'s'); $('chead').querySelector('b').textContent=w.name;
+  $('chead').querySelector('span').textContent = S.role==='club' ? `${w.pos} · ${w.club}` : `${w.liga} · Trainer ${w.trainer}`;
+  $('quick').innerHTML=QUICK[S.role].map(([k,l])=>`<button data-q="${k}">${l}</button>`).join('');
+  drawMsgs(); $('chatv').classList.add('on'); renderTabs();
+}
+function closeChat(){ $('chatv').classList.remove('on'); S.open=null; if(S.tab==='chat') render(); else renderTabs(); }
+function card2(m,i){
+  const k=m.card, side=m.f;
+  if(k.type==='pt') return `<div class="cc ${side}"><small>Probetraining</small><b>${S.role==='club'?'SC Siegelsbach':byC(S.open)?.name||'SC Siegelsbach'}</b><p>Sportgelände ${S.role==='club'?'Siegelsbach':byC(S.open)?.town} · Treffpunkt Kabine 15 Min. vorher</p><div class="opts">${k.opts.map(o=>`<${k.st==='offen'&&side==='th'?'button data-a="ptpick" data-i="'+i+'" data-o="'+o+'"':'span'} class="${k.pick===o?'on':''}">${o}</${k.st==='offen'&&side==='th'?'button':'span'}>`).join('')}</div>${k.st==='ok'?`<div class="st">${ic('check',2.8).replace('<svg','<svg width="16" height="16"')} Zugesagt: ${k.pick}</div><div class="opts"><button data-a="cal">In Kalender eintragen</button></div>`:`<div class="st w">${side==='me'?'Wartet auf Antwort':'Tipp auf einen Termin'}</div>`}</div>`;
+  if(k.type==='addr'){ const c=S.role==='club'?SC:byC(S.open); return `<div class="cc ${side}"><small>Treffpunkt</small><b>Sportgelände ${c.town}</b><p>Parkplatz direkt am Platz · ${c.platz}</p><div class="mapmini" style="background-position:${-(c.mx-150)}px ${-(c.my-45)}px"></div></div>`; }
+  if(k.type==='wc') return `<div class="cc ${side}"><small>Wechsel-Check</small><b>So klappt der Vereinswechsel</b>${k.items.map((t,j)=>`<button class="chk ${k.done.includes(j)?'on':''}" data-a="wcx" data-i="${i}" data-j="${j}"><i>✓</i><span>${t}</span></button>`).join('')}<p>Hinweis: Fristen und Regeln legt der Verband fest, im Zweifel beim Staffelleiter nachfragen.</p></div>`;
+  if(k.type==='stats'){ const p=ME; return `<div class="cc ${side}"><small>Statistik · Saison 25/26</small><b>${p.name}, ${p.pos}</b><div class="nums"><div><b>${p.s[0]}</b><span>Spiele</span></div><div><b class="k">${p.s[1]}</b><span>Tore</span></div><div><b>${p.s[2]}</b><span>Vorlagen</span></div><div><b>${p.s[3].toLocaleString('de-DE')}</b><span>Min.</span></div></div><div class="st">${ic('check',2.8).replace('<svg','<svg width="16" height="16"')} vom Trainer bestätigt</div></div>`; }
+  return '';
+}
+function drawMsgs(){
+  const c=S.chats[ck(S.open)];
+  $('msgs').innerHTML = c.msgs.map((m,i)=> m.f==='sys'?`<div class="sys">${m.t}</div>`: m.card?card2(m,i): `<div class="m ${m.f}">${m.t.replace(/</g,'&lt;')}</div>`).join('') + (c.typing?'<div class="typing"><i></i><i></i><i></i></div>':'');
+  const el=$('msgs'); el.scrollTop=el.scrollHeight;
+}
+function push(who, m, role){
+  role=role||S.role; const key=role+':'+who, c=S.chats[key]; if(!c) return;
+  c.msgs.push(m); c.last=now();
+  if(S.open===who && S.role===role) drawMsgs(); else { S.unread[role].add(who); if(S.role===role) renderTabs(); }
+}
+function reply(who, text, delay, after){
+  const role=S.role, key=role+':'+who, c=S.chats[key];
+  setTimeout(()=>{ c.typing=true; if(S.open===who) drawMsgs(); }, 500);
+  setTimeout(()=>{ c.typing=false; push(who,{f:'th',t:text},role); if(after) after(); }, delay||1700);
+}
+function quick(k){
+  const who=S.open, c=S.chats[ck(who)], w=S.role==='club'?byP(who):byC(who);
+  if(S.role==='club'){
+    if(k==='pt'){ c.msgs.push({f:'me',card:{type:'pt',opts:['Di, 19:00','Do, 19:00'],st:'offen'}}); drawMsgs(); const i=c.msgs.length-1;
+      reply(who,'Dienstag passt mir 👍',2000,()=>{ c.msgs[i].card.pick='Di, 19:00'; c.msgs[i].card.st='ok'; if(S.open===who) drawMsgs(); toast(w.name+' kommt Dienstag zum Probetraining'); }); }
+    if(k==='addr'){ c.msgs.push({f:'me',card:{type:'addr'}}); drawMsgs(); reply(who,'Danke, find ich.',1500); }
+    if(k==='wc'){ c.msgs.push({f:'me',card:{type:'wc',done:[],items:['Beim alten Verein abmelden (schriftlich)','Neuer Verein stellt den Passantrag online','Wechselfenster im Winter: Januar','Ab Freigabe spielberechtigt']}}); drawMsgs(); reply(who,'Top, das mach ich diese Woche.',1800); }
+    if(k==='ask'){ c.msgs.push({f:'me',t:'Auf welcher Position fühlst du dich am wohlsten?'}); drawMsgs(); reply(who,`Am liebsten ${w.pos}, zur Not geht auch eine Position daneben.`,1800); }
+  } else {
+    if(k==='ja'){ c.msgs.push({f:'me',t:'Ich bin beim Probetraining dabei 👍'}); drawMsgs(); reply(who,'Stark! Wir schicken dir gleich den Termin.',1600,()=>{ push(who,{f:'th',card:{type:'pt',opts:['Mo, 19:00','Do, 19:00'],st:'offen'}}); }); }
+    if(k==='fahr'){ c.msgs.push({f:'me',t:'Gibt es eine Fahrgemeinschaft aus Neckarbischofsheim?'}); drawMsgs(); reply(who,'Ja, zwei Jungs fahren jeden Trainingstag von dort. Ich stell euch in Kontakt.',1900); }
+    if(k==='stats'){ c.msgs.push({f:'me',card:{type:'stats'}}); drawMsgs(); reply(who,'17 Tore, Respekt. Genau so jemanden brauchen wir.',1700); }
+    if(k==='ask'){ c.msgs.push({f:'me',t:'Wie viele Spieler habt ihr aktuell im Kader?'}); drawMsgs(); reply(who,`Aktuell ${w.kader}, davon trainieren im Schnitt 16 regelmäßig.`,1700); }
+  }
+}
+
+/* Vereinsseite */
+function viewClub(){
+  const sentN=Object.keys(S.sent).length, matchN=Object.keys(S.chats).filter(k=>k.startsWith('club:')).length;
+  const squad=[['TW',50,91,'MS',1],['LV',16,70,'JK',1],['IV',38,76,'TB',1],['IV',62,76,'',0],['RV',84,70,'AL',1],['LM',16,46,'FS',1],['ZM',40,52,'DK',1],['ZM',60,52,'PR',1],['RM',84,46,'NM',1],['ST',38,18,'',0],['ST',62,18,'KH',1]];
+  const W=340,H=420;
+  const pitch=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kader im 4-4-2 mit offenen Positionen"><rect width="${W}" height="${H}" fill="#1f6b3f"/>${Array.from({length:8},(_,i)=>`<rect x="0" y="${i*52.5}" width="${W}" height="26" fill="rgba(255,255,255,.05)"/>`).join('')}<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"><rect x="14" y="14" width="${W-28}" height="${H-28}" rx="4"/><line x1="14" y1="${H/2}" x2="${W-14}" y2="${H/2}"/><circle cx="${W/2}" cy="${H/2}" r="40"/><rect x="${W/2-78}" y="14" width="156" height="58"/><rect x="${W/2-78}" y="${H-72}" width="156" height="58"/></g>
+   ${squad.map(([pos,x,y,ini,f])=>{x=x/100*W;y=y/100*H;return f?`<g><circle cx="${x}" cy="${y}" r="17" fill="#fff"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="14" fill="#0A0A0A">${ini}</text><text x="${x}" y="${y+32}" text-anchor="middle" font-family="Barlow" font-weight="600" font-size="10" fill="rgba(255,255,255,.8)">${pos}</text></g>`
+     :`<g class="gap" data-a="gap" data-g="${pos==='ST'?'ST':'AB'}" role="button" aria-label="${pos} gesucht"><circle class="p" cx="${x}" cy="${y}" r="19" fill="#F5B700" fill-opacity=".35"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#F5B700" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Barlow Condensed" font-weight="900" font-size="20" fill="#F5B700">+</text><text x="${x}" y="${y+33}" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="12" letter-spacing="1" fill="#F5B700">${pos} GESUCHT</text></g>`;}).join('')}</svg>`;
+  return `<div class="hdr"><div class="vh">Verein</div><button class="seg" data-a="preview" style="border:0;padding:8px 14px;font-weight:600;font-size:13px">Vorschau</button></div>
+   <div class="head">${crest(SC,64,74)}<div><b>${SC.name}</b><span>${SC.liga} · ${SC.tab}. Platz · Trainer ${SC.trainer}</span></div></div>
+   <div class="sec"><div class="tiles"><div><b>46</b><span>Profil&shy;aufrufe diese Woche</span></div><div><b>${sentN+4}</b><span>Anfragen gesendet</span></div><div><b>${matchN}</b><span>Matches</span></div></div></div>
+   <div class="sec"><h4>Kader &amp; Lücken <small>Tipp auf eine Lücke</small></h4><div class="pitch">${pitch}</div></div>
+   <div class="sec"><h4>Training</h4><div class="box"><div class="li"><div class="t">Dienstag &amp; Donnerstag, 19 Uhr<span>Sportgelände Siegelsbach · Rasen mit Flutlicht</span></div></div><div class="li"><div class="t">Spieltag Sonntag, 15 Uhr<span>2. Mannschaft 12:45 Uhr</span></div></div><div class="li"><div class="t">${SC.extra}<span>2 Plätze frei</span></div></div></div></div>
+   <div class="sec"><h4>Euer Team in der App</h4><div class="box"><div class="li"><div class="av s">MW</div><div class="t">Markus Weber<span>Trainer · Admin</span></div></div><div class="li"><div class="av s">TK</div><div class="t">Tobias Kern<span>Sportlicher Leiter</span></div></div><button class="li" data-a="toast" data-t="Einladungslink kopiert"><div class="av s" style="background:var(--surf2);color:var(--tx)">+</div><div class="t">Co-Trainer einladen<span>per Link oder WhatsApp</span></div><span class="chev">${ic('chev')}</span></button></div></div>
+   <div class="sec"><h4>Verband</h4><div class="box"><div class="li"><span class="ck">${ic('check',3).replace('<svg','<svg width="14" height="14"')}</span><div class="t">Verein verifiziert<span>Spieler sehen ein Häkchen</span></div></div></div></div>
+   <div class="sec"><button class="btn l" data-a="switch">Rolle wechseln</button></div>
+   <div class="foot">MATCHD Demo · alle Daten erfunden</div>`;
+}
+
+/* Spielerprofil (eigenes) */
+function viewMe(){
+  const m=S.me, items=[['Foto',1],['Saisonstatistik',1],['Vom Trainer bestätigt',m.verify==='ok'],['Drei Sätze',1],['Highlight-Video',m.video]];
+  const pct=Math.round(items.filter(x=>x[1]).length/items.length*100), C=2*Math.PI*42;
+  return `<div class="hdr"><div class="vh">Profil</div><button class="seg" data-a="mypreview" style="border:0;padding:8px 14px;font-weight:600;font-size:13px">Vorschau</button></div>
+   <div class="head"><div class="ringp"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" fill="none" stroke="var(--surf2)" stroke-width="6"/><circle cx="46" cy="46" r="42" fill="none" stroke="${m.wb?'#F5B700':'#0A9A45'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 46 46)"/></svg>${avP(ME)}<em>${pct}%</em></div>
+     <div><b>${ME.name}, ${ME.age}</b><span>${ME.pos} · ${ME.club}</span><span>${ME.liga} · ${ME.town}</span></div></div>
+   <div class="sec"><div class="box"><label class="li tg" style="cursor:pointer"><div class="t">Offen für Wechsel<span>${m.wb?'Vereine sehen den gelben Rahmen um dein Foto':'Du bist unsichtbar für Vereine'}</span></div><input type="checkbox" class="sw" id="mewb" ${m.wb?'checked':''}></label></div></div>
+   <div class="sec"><h4>Diese Woche</h4><div class="tiles"><div><b>${m.wb?23:0}</b><span>Profil&shy;aufrufe</span></div><div><b>${m.wb?4:0}</b><span>Vereine haben dich gemerkt</span></div><div><b>${S.pinc.length}</b><span>offene Anfragen</span></div></div></div>
+   <div class="sec"><h4>Profil vervollständigen <small>${pct}%</small></h4><div class="box">${items.map(([t,d])=>`<${d?'div':'button'} class="li" ${d?'':`data-a="${t==='Highlight-Video'?'video':'verify'}"`}><span class="ck ${d?'':'no'}">${ic('check',3).replace('<svg','<svg width="14" height="14"')}</span><div class="t">${t}${d?'':`<span>${t==='Highlight-Video'?'30 Sekunden reichen, +20 %':'Trainer per Link bestätigen lassen'}</span>`}</div>${d?'':`<span class="chev">${ic('chev')}</span>`}</${d?'div':'button'}>`).join('')}</div></div>
+   <div class="sec"><h4>Deine Sätze <small>Tipp zum Ändern</small></h4><div class="box">${m.q.map((q,i)=>`<button class="li" data-a="editq" data-i="${i}"><div class="t"><span>${q[0]}</span><div style="font:500 18px/1.25 Fraunces,Georgia,serif;margin-top:2px">${q[1]}</div></div><span class="chev">${ic('chev')}</span></button>`).join('')}</div></div>
+   <div class="sec"><h4>Saison 25/26</h4><div class="blk" style="margin:0"><div class="nums"><div><b>${ME.s[0]}</b><span>Spiele</span></div><div><b class="k">${ME.s[1]}</b><span>Tore</span></div><div><b>${ME.s[2]}</b><span>Vorlagen</span></div><div><b>${ME.s[3].toLocaleString('de-DE')}</b><span>Minuten</span></div></div><div class="ok">${ic('check',2.6)}<span>${m.verify==='ok'?'<b>vom Trainer bestätigt</b>':'Bestätigung angefragt'}</span></div></div></div>
+   <div class="sec"><h4>Privatsphäre</h4><div class="box"><div class="li"><div class="t">Standort<span>Vereine sehen nur deinen Ort, nie deine Adresse</span></div></div><div class="li"><div class="t">Dein aktueller Verein<span>sieht nicht, dass du offen für Wechsel bist</span></div></div></div></div>
+   <div class="sec"><button class="btn l" data-a="switch">Rolle wechseln</button></div>
+   <div class="foot">MATCHD Demo · alle Daten erfunden</div>`;
+}
+
+/* ---------- Aktionen ---------- */
+function next(dir){
+  const c=$('card'); if(!c) return;
+  c.classList.add(dir==='r'?'outr':'out');
+  setTimeout(()=>{ if(S.role==='club') S.idx=(S.idx+1)%PL.length; else S.cidx=(S.cidx+1)%CL.length; render(); scr.scrollTop=0; const n=$('card'); if(n){ n.classList.add('in'); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove('in'))); } },280);
+}
+function sheet(html){ $('bs').innerHTML='<div class="grab"></div>'+html; $('sbg').classList.add('on'); }
+function closeSheet(){ $('sbg').classList.remove('on'); }
+const POSL={TW:'Tor',IV:'Innenverteidigung',RV:'Rechtsverteidiger',LV:'Linksverteidiger',DM:'Sechser',ZM:'Mittelfeld',OM:'Zehner',RM:'Rechtes Mittelfeld',LA:'Linksaußen',RA:'Rechtsaußen',ST:'Sturm'};
+let req=null;
+function openReq(id, qi){
+  const p=byP(id); if(S.sent[id]){ toast('Anfrage an '+p.name+' läuft schon'); return; }
+  req={id, pos:p.ps, qi};
+  const tpl=[`Hi ${p.name}, wir suchen genau so jemanden. Lust auf ein Probetraining?`,`Hi ${p.name}, wir würden dich gern kennenlernen. Kurz telefonieren?`,`Servus ${p.name}! Bei uns wäre ab ${p.wb?p.ab.replace('ab ',''):'Sommer'} ein Platz frei.`];
+  sheet(`<div class="who2">${avP(p,'s')}<div><h3>Anfrage an ${p.name}</h3><div class="sub">${p.pos} · ${p.club}</div></div></div>
+    ${qi!=null?`<div class="quote"><small>Du antwortest auf: ${p.q[qi][0]}</small><div>${p.q[qi][1]}</div></div>`:''}
+    <label class="l">Für welche Position?</label><div class="chips" id="rpos">${[...new Set([p.ps,...({ST:['ST','LA','RA','OM'],MF:['ZM','DM','OM','RM'],AB:['IV','RV','LV','DM'],TW:['TW']})[p.grp]])].map(k=>`<button data-a="rpos" data-k="${k}" class="${k===p.ps?'on':''}">${POSL[k]}</button>`).join('')}</div>
+    <label class="l" for="rmsg">Nachricht</label><div class="chips" style="margin-bottom:8px">${tpl.map((t,i)=>`<button data-a="rtpl" data-i="${i}">${['Probetraining','Kennenlernen','Platz frei'][i]}</button>`).join('')}</div>
+    <textarea id="rmsg">${qi!=null?`Hi ${p.name}, „${p.q[qi][1].replace(/[.„“]/g,'')}“, das passt super zu uns! Lust auf ein Probetraining?`:tpl[0]}</textarea>
+    <button class="btn a" data-a="rsend">Anfrage senden</button><button class="btn l" style="margin-top:8px" data-a="close">Abbrechen</button>`);
+  req.tpl=tpl;
+}
+function sendReq(){
+  const p=byP(req.id), msg=$('rmsg').value.trim()||req.tpl[0];
+  S.sent[p.id]={st:'gesendet', ts:Date.now(), msg, pos:POSL[req.pos]};
+  closeSheet(); toast('Anfrage an '+p.name+' gesendet'); next('r');
+  setTimeout(()=>{ S.sent[p.id].st='gesehen'; if(S.tab==='anf') render(); }, 1400);
+  if(p.yes) setTimeout(()=>{ S.sent[p.id].st='ok';
+      S.chats['club:'+p.id]={who:p.id,last:now(),msgs:[{f:'sys',t:'Match heute · '+p.name+' hat angenommen'},{f:'me',t:msg},{f:'th',t:'Hi, danke für die Nachricht! Klingt gut, wann trainiert ihr?'}]};
+      S.unread.club.add(p.id); if(S.role==='club'){ renderTabs(); if(S.tab==='anf') render(); match(p, SC); } }, 3400);
+}
+let preq=null;
+function openPReq(id){
+  const c=byC(id); if(S.psent[id]){ toast('Dein Interesse bei '+c.name+' läuft schon'); return; }
+  preq={id};
+  sheet(`<div class="who2">${avC(c,'s')}<div><h3>Interesse an ${c.name}</h3><div class="sub">${c.liga} · ${c.km} km</div></div></div>
+    <label class="l" for="rmsg">Kurze Nachricht an ${c.trainer.split(' ')[0]} (freiwillig)</label>
+    <textarea id="rmsg">Hallo, ich bin ${ME.name}, ${ME.pos} beim ${ME.club}. Ihr sucht vorne Verstärkung, ich hätte Lust auf ein Probetraining.</textarea>
+    <button class="btn a" data-a="psend">Interesse zeigen</button><button class="btn l" style="margin-top:8px" data-a="close">Abbrechen</button>`);
+}
+function sendPReq(){
+  const c=byC(preq.id), msg=$('rmsg').value.trim();
+  S.psent[c.id]={st:'gesendet', ts:Date.now(), msg:msg||'Interesse gezeigt'};
+  closeSheet(); toast('Interesse an '+c.name+' gezeigt'); next('r');
+  setTimeout(()=>{ S.psent[c.id].st='gesehen'; if(S.tab==='anf') render(); }, 1400);
+  if(c.yes) setTimeout(()=>{ S.psent[c.id].st='ok';
+      S.chats['player:'+c.id]={who:c.id,last:now(),msgs:[{f:'sys',t:'Match heute · '+c.name+' hat angenommen'},{f:'me',t:msg||'Hallo, ich hätte Interesse.'},{f:'th',t:`Hi ${ME.name}, ${c.trainer.split(' ')[0]} hier. Schön, dass du dich meldest! Komm doch mal vorbei.`}]};
+      S.unread.player.add(c.id); if(S.role==='player'){ renderTabs(); if(S.tab==='anf') render(); match(ME, c); } }, 3400);
+}
+let mWho=null;
+function match(p, c){
+  mWho = S.role==='club'?p.id:c.id;
+  $('mp1').style.backgroundImage = p.img?`url(img/${p.img}.jpg)`:''; $('mp1').textContent = p.img?'':p.ini;
+  $('mp2').innerHTML = crest(c,76,88);
+  $('mk').textContent = S.role==='club'?'ANFRAGE ANGENOMMEN':'INTERESSE ANGENOMMEN';
+  $('mt').textContent = `${p.name} × ${c.name}. Jetzt Probetraining ausmachen.`;
+  $('match').classList.add('on');
+}
+function accept(id){
+  const r=S.inc.find(x=>x.id===id), p=byP(id); S.inc=S.inc.filter(x=>x.id!==id);
+  S.chats['club:'+id]={who:id,last:now(),msgs:[{f:'sys',t:'Match heute · ihr habt angenommen'},{f:'th',t:r.msg}]};
+  render(); match(p, SC);
+}
+function paccept(id){
+  const r=S.pinc.find(x=>x.id===id), c=byC(id); S.pinc=S.pinc.filter(x=>x.id!==id);
+  S.chats['player:'+id]={who:id,last:now(),msgs:[{f:'sys',t:'Match heute · du hast angenommen'},{f:'th',t:r.msg}]};
+  render(); match(ME, c);
+}
+function setRole(r){
+  S.role=r; S.tab='ent'; S.mode='k'; S.sel=null; S.anfSeg='erh'; closePeek(); closeSheet(); $('chatv').classList.remove('on'); $('match').classList.remove('on');
+  $('welcome').classList.add('off');
+  document.querySelectorAll('#roles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.role===r));
+  render(); scr.scrollTop=0;
+}
+function tour(){
+  const T = S.role==='player' ? ['Vereine durchblättern: nach links wischen oder ✕, nach rechts oder „Interesse zeigen“.','Unter „Anfragen“ die Anfrage vom SC Siegelsbach annehmen.','Im Chat „Ich komme“ tippen und einen Termin wählen.','Unter „Karte“ sehen, welche Vereine in der Nähe suchen.','Unter „Profil“ den Schalter „Offen für Wechsel“ ausprobieren.']
+    : S.role==='club' ? ['Spieler durchblättern: nach links wischen oder ✕, nach rechts oder „Anfrage senden“.','Auf das Herz an einem Satz tippen, dann direkt darauf antworten.','Nach dem Match im Chat „Probetraining“ und „Wechsel-Check“ ausprobieren.','Unter „Suche“ Position und Umkreis filtern, Radar-Karte oder Spielfeld.','Unter „Verein“ auf eine gelbe Lücke im Kader tippen.']
+    : ['Im Handy „Ich bin Verein“ oder „Ich bin Spieler“ wählen.','Oder links oben eine Rolle anklicken.'];
+  $('tour').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e=>{
+  const rb=e.target.closest('[data-role]'); if(rb){ setRole(rb.dataset.role); return; }
+  const t=e.target.closest('[data-t]'); if(t && t.closest('#tabs')){ go(t.dataset.t); return; }
+  const q=e.target.closest('#quick [data-q]'); if(q){ quick(q.dataset.q); return; }
+  const b=e.target.closest('[data-a]'); if(!b || !ph.contains(b)) return;
+  const a=b.dataset.a, id=b.dataset.id;
+  switch(a){
+    case 'mode': S.mode=b.dataset.m; render(); scr.scrollTop=0; break;
+    case 'save': S.saved.has(id)?S.saved.delete(id):S.saved.add(id); b.classList.toggle('on'); toast(S.saved.has(id)?byP(id).name+' gemerkt':'Nicht mehr gemerkt'); break;
+    case 'psave': S.psaved.has(id)?S.psaved.delete(id):S.psaved.add(id); b.classList.toggle('on'); toast(S.psaved.has(id)?byC(id).name+' gemerkt':'Nicht mehr gemerkt'); break;
+    case 'likeq': openReq(PL[S.idx].id, +b.dataset.q); break;
+    case 'likec': openPReq(CL[S.cidx].id); break;
+    case 'openp': S.idx=PL.findIndex(p=>p.id===id); S.tab='ent'; S.mode='k'; closePeek(); closeSheet(); render(); scr.scrollTop=0; break;
+    case 'openc': S.cidx=CL.findIndex(c=>c.id===id); S.tab='ent'; S.mode='k'; closePeek(); closeSheet(); render(); scr.scrollTop=0; break;
+    case 'grp': S.f.grp=b.dataset.g; S.sel=null; render(); break;
+    case 'sview': S.f.view=b.dataset.v; S.sel=null; render(); break;
+    case 'pick': S.sel=id; drawMap(); break;
+    case 'unpick': S.sel=null; drawMap(); break;
+    case 'aseg': S.anfSeg=b.dataset.s; render(); break;
+    case 'acc': accept(id); break;
+    case 'decl': S.inc=S.inc.filter(x=>x.id!==id); render(); toast('Abgesagt, eine freundliche Absage wurde geschickt'); break;
+    case 'pacc': paccept(id); break;
+    case 'pdecl': S.pinc=S.pinc.filter(x=>x.id!==id); render(); toast('Abgesagt, der Verein bekommt eine freundliche Nachricht'); break;
+    case 'chat': openChat(id); break;
+    case 'gap': S.f.grp=b.dataset.g; S.f.wb=true; go('such'); toast('Suche nach '+(b.dataset.g==='ST'?'Stürmern':'Abwehrspielern')); break;
+    case 'switch': S.role=null; $('welcome').classList.remove('off'); document.querySelectorAll('#roles button').forEach(x=>x.setAttribute('aria-pressed',false)); tour(); break;
+    case 'toast': toast(b.dataset.t); break;
+    case 'preview': sheet(`<h3>So sehen Spieler euch</h3><div class="sub">Eure Vereinskarte im Feed</div><div style="margin-top:12px">${cardC(SC)}</div><button class="btn l" style="margin-top:14px" data-a="close">Schließen</button>`); break;
+    case 'mypreview': sheet(`<h3>So sehen Vereine dich</h3><div class="sub">Deine Spielerkarte im Feed</div><div style="margin-top:12px">${cardP(Object.assign({},ME,{q:S.me.q,wb:S.me.wb}))}</div><button class="btn l" style="margin-top:14px" data-a="close">Schließen</button>`); break;
+    case 'video': S.me.video=true; render(); toast('Highlight-Video hochgeladen (Demo)'); break;
+    case 'verify': toast('Link an deinen Trainer geschickt'); break;
+    case 'editq': { const i=+b.dataset.i; sheet(`<h3>Satz ändern</h3><label class="l" for="qe">${S.me.q[i][0]}</label><textarea id="qe">${S.me.q[i][1]}</textarea><button class="btn a" data-a="saveq" data-i="${i}">Speichern</button><button class="btn l" style="margin-top:8px" data-a="close">Abbrechen</button>`); setTimeout(()=>$('qe')&&$('qe').focus(),350); break; }
+    case 'saveq': { const i=+b.dataset.i, v=$('qe').value.trim(); if(v) S.me.q[i][1]=v; closeSheet(); render(); toast('Gespeichert'); break; }
+    case 'rpos': req.pos=b.dataset.k; b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); break;
+    case 'rtpl': $('rmsg').value=req.tpl[+b.dataset.i]; break;
+    case 'rsend': sendReq(); break;
+    case 'psend': sendPReq(); break;
+    case 'close': closeSheet(); break;
+    case 'ptpick': { const c=S.chats[ck(S.open)], m=c.msgs[+b.dataset.i]; m.card.pick=b.dataset.o; m.card.st='ok'; drawMsgs(); push(S.open,{f:'me',t:b.dataset.o+' passt, bis dann!'}); toast('Termin bestätigt'); break; }
+    case 'cal': toast('Im Kalender eingetragen'); break;
+    case 'wcx': { const m=S.chats[ck(S.open)].msgs[+b.dataset.i], j=+b.dataset.j; m.card.done=m.card.done.includes(j)?m.card.done.filter(x=>x!==j):[...m.card.done,j]; drawMsgs(); break; }
+  }
+});
+document.addEventListener('input', e=>{
+  if(e.target.id==='km'){ if(S.role==='club') S.f.km=+e.target.value; else S.pf.km=+e.target.value; drawMap(); }
+});
+document.addEventListener('change', e=>{
+  if(e.target.id==='wb'){ if(S.role==='club') S.f.wb=e.target.checked; else S.pf.mine=e.target.checked; S.sel=null; drawMap(); }
+  if(e.target.id==='mewb'){ S.me.wb=e.target.checked; render(); toast(S.me.wb?'Du bist wieder sichtbar':'Du bist jetzt unsichtbar für Vereine'); }
+});
+$('sbg').addEventListener('click', e=>{ if(e.target.id==='sbg') closeSheet(); });
+$('go').onclick = ()=> S.role==='club' ? openReq(PL[S.idx].id) : openPReq(CL[S.cidx].id);
+$('nx').onclick = ()=> next('l');
+$('cback').onclick = closeChat;
+$('chead').onclick = ()=>{ const w=S.open; closeChat(); if(S.role==='club'){ S.idx=PL.findIndex(p=>p.id===w); } else { S.cidx=CL.findIndex(c=>c.id===w); } S.tab='ent'; S.mode='k'; render(); };
+$('inp').onsubmit = e=>{ e.preventDefault(); const v=$('txt').value.trim(); if(!v||!S.open) return; $('txt').value=''; const who=S.open; push(who,{f:'me',t:v}); const R=REPLIES[S.role]; reply(who, R[S.replyN++%R.length]); };
+$('mchat').onclick = ()=>{ $('match').classList.remove('on'); openChat(mWho); };
+$('mon').onclick = ()=>{ $('match').classList.remove('on'); };
+$('burst').innerHTML = Array.from({length:14},(_,i)=>`<i style="--r:${i*360/14}deg"></i>`).join('');
+
+/* Wischen auf der Karte */
+let drag=null;
+scr.addEventListener('pointerdown', e=>{ const sw=e.target.closest('#sw'); if(!sw || e.target.closest('button')) return; drag={x:e.clientX,y:e.clientY,dx:0,card:$('card'),id:e.pointerId,lock:null}; });
+scr.addEventListener('pointermove', e=>{
+  if(!drag || e.pointerId!==drag.id) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(drag.lock===null && (Math.abs(dx)>8||Math.abs(dy)>8)) drag.lock = Math.abs(dx)>Math.abs(dy)?'x':'y';
+  if(drag.lock!=='x') return;
+  drag.dx=dx; drag.card.style.transition='none'; drag.card.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;
+  const l=drag.card.querySelector('.stamp.l'), r=drag.card.querySelector('.stamp.r');
+  if(l) l.style.opacity=Math.min(1,Math.max(0,-dx/90)); if(r) r.style.opacity=Math.min(1,Math.max(0,dx/90));
+});
+function endDrag(){
+  if(!drag) return; const d=drag; drag=null; const c=d.card; if(!c) return;
+  c.style.transition=''; c.style.transform='';
+  c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);
+  if(d.lock!=='x') return;
+  if(d.dx<-90) next('l');
+  else if(d.dx>90){ if(S.role==='club') openReq(PL[S.idx].id); else openPReq(CL[S.cidx].id); }
+}
+scr.addEventListener('pointerup', endDrag); scr.addEventListener('pointercancel', endDrag);
+
+tour();
+const qs=new URLSearchParams(location.search).get('rolle'); if(qs==='verein') setRole('club'); if(qs==='spieler') setRole('player');
+}
+</script>
+
+</body>
+</html>
